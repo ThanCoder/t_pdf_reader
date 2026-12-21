@@ -9,29 +9,52 @@ extension ReaderStateExt on Stream<ReaderEvent> {
 }
 
 sealed class ReaderEvent {
-  const ReaderEvent();
+  const new();
 }
 
-class PageRenderImageTypeChanged extends ReaderEvent {}
+class PageRenderImageTypeChanged extends ReaderEvent {
+  const new();
+}
 
-class PageRenderImageQualityChanged extends ReaderEvent {}
+class PageRenderImageQualityChanged extends ReaderEvent {
+  const new();
+}
 
-class PreloadPageCountChanged extends ReaderEvent {}
+class PreloadPageCountChanged extends ReaderEvent {
+  const new();
+}
 
-class UpdateViewort extends ReaderEvent {}
+class UpdateViewort extends ReaderEvent {
+  const new();
+}
 
-class UpdateViewortHeight extends ReaderEvent {}
+class UpdateViewortHeight extends ReaderEvent {
+  const new();
+}
 
-class UpdateViewortWidth extends ReaderEvent {}
+class UpdateViewortWidth extends ReaderEvent {
+  const new();
+}
 
-class UpdateVisibleCachedPages extends ReaderEvent {}
-class UpdateVisiblePages extends ReaderEvent {}
+class UpdateVisibleCachedPages extends ReaderEvent {
+  const new();
+}
 
-class UpdateOffset extends ReaderEvent {}
+class UpdateVisiblePages extends ReaderEvent {
+  const new();
+}
 
-class ReaderLoaded extends ReaderEvent {}
+class UpdateOffset extends ReaderEvent {
+  const new();
+}
 
-class ReaderUILoaded extends ReaderEvent {}
+class ReaderLoaded extends ReaderEvent {
+  const new();
+}
+
+class ReaderUILoaded extends ReaderEvent {
+  const new();
+}
 
 class PageChanged extends ReaderEvent {
   final int page;
@@ -52,19 +75,31 @@ class ScaleChanged extends ReaderEvent {
   const ScaleChanged();
 }
 
-class ScrollbarUiChanged extends ReaderEvent {}
+class ScrollbarUiChanged extends ReaderEvent {
+  const new();
+}
 
-class MobileScaleStart extends ReaderEvent {}
+class MobileScaleStart extends ReaderEvent {
+  const new();
+}
 
-class MobileScaleEnd extends ReaderEvent {}
+class MobileScaleEnd extends ReaderEvent {
+  const new();
+}
 
-class ScrollEnd extends ReaderEvent {}
+class ScrollEnd extends ReaderEvent {
+  const new();
+}
 
-class MobileScaleChanged extends ReaderEvent {}
+class MobileScaleChanged extends ReaderEvent {
+  const new();
+}
 
 class ScrollbarDragEvent extends ReaderEvent {
   final bool scrollbarDragging;
   const ScrollbarDragEvent(this.scrollbarDragging);
 }
 
-class ReaderReady extends ReaderEvent {}
+class ReaderReady extends ReaderEvent {
+  const new();
+}

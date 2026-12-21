@@ -2,7 +2,7 @@
 part of '../t_pdf_reader.dart';
 
 class TPdfController extends ITPdfController {
-  TPdfController({
+  new({
     TPdfWidgetBuilder? widgetBuilder,
     TPdfEventBuilder? eventBuilder,
     this.pageImageWorkerType = .singleThread,

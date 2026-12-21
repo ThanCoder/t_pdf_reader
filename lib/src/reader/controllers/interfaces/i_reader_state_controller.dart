@@ -27,7 +27,16 @@ sealed class IReaderStateController {
     _con.add(event);
   }
 
+  void clearAllCache() {
+    pageImageCache.clear();
+    visibleCachedPages.clear();
+    pages.clear();
+    pageOffsets.clear();
+    state.visiablePages.clear();
+  }
+
   void dipose() {
+    clearAllCache();
     _con.close();
   }
 

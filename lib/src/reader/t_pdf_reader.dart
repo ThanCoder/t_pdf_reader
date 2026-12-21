@@ -64,7 +64,7 @@ class _TPdfReaderState extends State<TPdfReader>
   _TPdfReaderState get state => this;
 
   @override
-  late final worker = widget.controller.pageImageWorkerType.createThread();
+  late final worker = controller.pageImageWorkerType.createThread();
 
   @override
   TPdfController get controller => widget.controller;
@@ -102,10 +102,11 @@ class _TPdfReaderState extends State<TPdfReader>
   @override
   void dispose() {
     animationController.dispose();
-    stateController.dipose();
     worker.close();
     widget.controller._detach(stateController);
+    stateController.dipose();
     keyboardFocusNode.dispose();
+    stateController.clearImageCache();
     super.dispose();
   }
 

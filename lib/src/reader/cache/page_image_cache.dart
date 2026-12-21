@@ -5,14 +5,6 @@ part 'page_image_cache_item.dart';
 part 'page_image_cache_event.dart';
 
 // ignore: public_member_api_docs
-extension ImageCacheStreamExt on Stream<PageImageCacheEvent> {
-  /// type
-  Stream<T> whereType<T extends PageImageCacheEvent>() {
-    return where((event) => event is T).cast<T>();
-  }
-}
-
-// ignore: public_member_api_docs
 class PageImageCache {
   // ignore: public_member_api_docs
   PageImageCache({this.maxCount = 600, this.maxSizeBytes = 30 * 1024 * 1024});
@@ -109,5 +101,13 @@ class PageImageCache {
   /// close event
   void close() {
     _con.close();
+  }
+}
+
+/// pdf cache ext
+extension ImageCacheStreamExt on Stream<PageImageCacheEvent> {
+  /// type
+  Stream<T> whereType<T extends PageImageCacheEvent>() {
+    return where((event) => event is T).cast<T>();
   }
 }

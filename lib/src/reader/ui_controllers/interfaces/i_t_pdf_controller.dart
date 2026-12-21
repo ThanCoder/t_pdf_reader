@@ -4,19 +4,19 @@ part of '../../t_pdf_reader.dart';
 /// state changes.
 sealed class ControllerLifecycleEvent {
   /// Creates a lifecycle event.
-  const ControllerLifecycleEvent();
+  const new();
 }
 
 /// Indicates that the controller has been attached to a reader.
 class ControllerAttached extends ControllerLifecycleEvent {
   /// Creates an event indicating that the controller has been attached.
-  const ControllerAttached();
+  const new();
 }
 
 /// Indicates that the controller has been detached from a reader.
 class ControllerDetached extends ControllerLifecycleEvent {
   /// Creates an event indicating that the controller has been detached.
-  const ControllerDetached();
+  const new();
 }
 
 /// Defines the base interface and lifecycle management for a PDF reader controller.
