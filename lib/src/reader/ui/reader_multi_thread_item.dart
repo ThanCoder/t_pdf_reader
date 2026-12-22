@@ -135,7 +135,7 @@ class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
     _lowQualityImage = null;
     _highQualityImage = null;
     _lastHighQualityImage = null;
-
+    _imagePro?.evict();
     super.dispose();
   }
 
@@ -507,7 +507,7 @@ class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
   // ============================================================
   // IMAGE
   // ============================================================
-
+  MemoryImage? _imagePro;
   Widget _buildImage() {
     final image =
         _highQualityImage ?? _lastHighQualityImage ?? _lowQualityImage;
@@ -520,10 +520,11 @@ class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
       }
       return const Center(child: CircularProgressIndicator());
     }
+    _imagePro = MemoryImage(image);
 
     return SizedBox.expand(
-      child: Image.memory(
-        image,
+      child: Image(
+        image: _imagePro!,
         fit: .fitWidth,
         width: widget.offset.width,
         // height: widget.offset.height,

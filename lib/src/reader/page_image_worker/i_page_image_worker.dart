@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import 'package:than_pdf_engine/core/high_level_api/reader/pdf_reader_worker.dart';
+import 'package:than_pdf_engine/core/high_level_api/reader_worker/pdf_reader_worker.dart';
 import 'package:than_pdf_engine/core/low_level_api/pdf_document.dart';
 import 'package:than_pdf_engine/core/models/page_size.dart';
 import 'package:than_pdf_engine/core/types/result.dart';

@@ -364,6 +364,7 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
 
     // HIGH က ReaderSingleThreadItem lifetime ပဲ။
     _highQualityImage = null;
+    _imagePro?.evict();
 
     _subscription?.cancel();
     _visiblePageSub?.cancel();
@@ -397,6 +398,8 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
   // Image
   // ============================================================
 
+  MemoryImage? _imagePro;
+
   Widget _buildImage() {
     final image = _highQualityImage ?? _lowQualityImage;
 
@@ -408,15 +411,25 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
       }
       return const Center(child: CircularProgressIndicator());
     }
+    _imagePro = MemoryImage(image);
 
     return SizedBox.expand(
-      child: Image.memory(
-        image,
+      child: Image(
+        image: _imagePro!,
         fit: .fitWidth,
         width: widget.offset.width,
         gaplessPlayback: true,
         filterQuality: FilterQuality.high,
       ),
     );
+    // return SizedBox.expand(
+    //   child: Image.memory(
+    //     image,
+    //     fit: .fitWidth,
+    //     width: widget.offset.width,
+    //     gaplessPlayback: true,
+    //     filterQuality: FilterQuality.high,
+    //   ),
+    // );
   }
 }

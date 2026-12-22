@@ -23,7 +23,7 @@ class PageOffsetUtils {
 
       result.add(
         PageOffset(
-          pageIndex: page.page,
+          pageIndex: page.pageIndex,
           width: width,
           height: height,
           top: top,

@@ -107,6 +107,8 @@ class _TPdfReaderState extends State<TPdfReader>
     stateController.dipose();
     keyboardFocusNode.dispose();
     stateController.clearImageCache();
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
     super.dispose();
   }
 
