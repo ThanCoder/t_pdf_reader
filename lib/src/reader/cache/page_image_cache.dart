@@ -42,15 +42,15 @@ class PageImageCache {
 
   /// put
   void put(
-    int page,
+    int pageIndex,
     Uint8List data, {
     required double width,
     required double height,
     required int quality,
   }) {
-    _cache.remove(page);
+    _cache.remove(pageIndex);
 
-    _cache[page] = PageImageCacheItem(data: data, width: width, height: height);
+    _cache[pageIndex] = PageImageCacheItem(data: data, width: width, height: height);
 
     _evict();
 

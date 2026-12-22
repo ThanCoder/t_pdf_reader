@@ -8,6 +8,10 @@ extension ReaderStateExt on Stream<ReaderEvent> {
   }
 }
 
+final class ReaderUIRebuild {
+  const new();
+}
+
 sealed class ReaderEvent {
   const new();
 }

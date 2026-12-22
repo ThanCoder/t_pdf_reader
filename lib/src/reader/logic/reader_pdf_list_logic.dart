@@ -37,6 +37,9 @@ mixin ReaderPdfListLogic {
                     if (placeholderBuilder != null) {
                       return placeholderBuilder(context);
                     }
+                    // return Container(
+                    //   color: Theme.of(context).colorScheme.surfaceContainer,
+                    // );
                     return Icon(
                       Icons.image_not_supported_outlined,
                       size: iconSize,
@@ -47,17 +50,17 @@ mixin ReaderPdfListLogic {
                       offset: p,
                       stateController: stateController,
                       worker: worker,
+                      controller: controller,
+                    );
+                  } else {
+                    return ReaderSingleThreadItem(
+                      offset: p,
+                      stateController: stateController,
+                      worker: worker,
                       imageCache: stateController.pageImageCache,
                       controller: controller,
                     );
                   }
-                  return ReaderSingleThreadItem(
-                    offset: p,
-                    stateController: stateController,
-                    worker: worker,
-                    imageCache: stateController.pageImageCache,
-                    controller: controller,
-                  );
                 },
               ),
             ),

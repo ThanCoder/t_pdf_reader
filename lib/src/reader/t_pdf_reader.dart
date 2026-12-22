@@ -82,6 +82,8 @@ class _TPdfReaderState extends State<TPdfReader>
 
   @override
   late final AnimationController animationController;
+
+  StreamSubscription? _visiableSub;
   @override
   void initState() {
     // attach TController
@@ -90,6 +92,11 @@ class _TPdfReaderState extends State<TPdfReader>
     initReaderAnimation();
     super.initState();
     onReaderInit();
+    _visiableSub = stateController.stream
+        .whereType<UpdateVisiblePages>()
+        .listen((_) {
+          stateController.highImageCache.clear();
+        });
   }
 
   @override
@@ -107,8 +114,9 @@ class _TPdfReaderState extends State<TPdfReader>
     stateController.dipose();
     keyboardFocusNode.dispose();
     stateController.clearImageCache();
-    PaintingBinding.instance.imageCache.clear();
-    PaintingBinding.instance.imageCache.clearLiveImages();
+    _visiableSub?.cancel();
+    // PaintingBinding.instance.imageCache.clear();
+    // PaintingBinding.instance.imageCache.clearLiveImages();
     super.dispose();
   }
 

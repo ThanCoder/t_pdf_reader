@@ -2,15 +2,16 @@
 
 import 'dart:typed_data';
 
-import 'package:than_pdf_engine/core/high_level_api/reader_worker/pdf_reader_worker.dart';
+import 'package:than_pdf_engine/core/high_level_api/multi_worker/pdf_multi_worker.dart';
 import 'package:than_pdf_engine/core/low_level_api/pdf_document.dart';
 import 'package:than_pdf_engine/core/models/page_size.dart';
 import 'package:than_pdf_engine/core/types/result.dart';
+import 'package:than_pdf_engine/than_pdf_engine.dart';
 
 part 'page_image_worker_single_thread.dart';
 part 'page_image_worker_multi_thread.dart';
 
-enum IPageImageWorkerType {
+enum PageImageWorkerType {
   /// render single isolate
   singleThread,
 
@@ -31,16 +32,16 @@ enum IPageImageWorkerType {
     return PageImageWorkerSingleThread(.singleThread);
   }
 
-  static IPageImageWorkerType fromValue(String val) {
+  static PageImageWorkerType fromValue(String val) {
     return values.firstWhere((e) => e.name == val, orElse: () => .singleThread);
   }
 }
 
 sealed class IPageImageWorker {
-  final IPageImageWorkerType type;
+  final PageImageWorkerType type;
   const IPageImageWorker(this.type);
-
-  Future<Result<bool, PdfReaderWorkerOpenErrorResult>> open(String path);
+  Future<void> init();
+  Future<Result<bool, String>> open(String path);
   Future<void> close();
 
   Future<Result<Uint8List, String>> getImageLowQuality(

@@ -12,11 +12,12 @@ mixin ReaderInitMixin {
       state.isLoading = true;
       state.error = null;
       state.updateState();
-
+      // init worker
+      await state.worker.init();
       final openRes = await state.worker.open(state.widget.path);
 
       if (openRes.isErr) {
-        state.error = openRes.unwrapError().message;
+        state.error = openRes.unwrapError();
         state.isLoading = false;
         state.updateState();
         return;

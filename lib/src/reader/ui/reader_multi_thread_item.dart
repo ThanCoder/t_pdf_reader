@@ -9,7 +9,6 @@ import 'package:t_pdf_reader/src/reader/page_image_worker/i_page_image_worker.da
 import 'package:t_pdf_reader/src/reader/controllers/reader_state_controller.dart';
 import 'package:t_pdf_reader/src/reader/controllers/types/page_offset.dart';
 import 'package:t_pdf_reader/src/reader/t_pdf_reader.dart';
-import 'package:t_pdf_reader/src/reader/cache/page_image_cache.dart';
 
 class ReaderMultiThreadItem extends StatefulWidget {
   const new({
@@ -17,14 +16,12 @@ class ReaderMultiThreadItem extends StatefulWidget {
     required this.offset,
     required this.stateController,
     required this.worker,
-    required this.imageCache,
     required this.controller,
   });
 
   final PageOffset offset;
   final ReaderStateController stateController;
   final IPageImageWorker worker;
-  final PageImageCache imageCache;
   final TPdfController controller;
 
   @override
@@ -32,6 +29,7 @@ class ReaderMultiThreadItem extends StatefulWidget {
 }
 
 class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
+  late final imageCache = widget.stateController.pageImageCache;
   // ============================================================
   // Images
   // ============================================================
@@ -276,11 +274,7 @@ class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
     // Check LOW cache.
     // ----------------------------------------------------------
 
-    final cached = widget.imageCache.get(
-      pageIndex,
-      width: width,
-      height: height,
-    );
+    final cached = imageCache.get(pageIndex, width: width, height: height);
 
     if (cached != null) {
       if (!mounted) return;
@@ -337,7 +331,7 @@ class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
     // Cache LOW
     // ----------------------------------------------------------
 
-    widget.imageCache.put(
+    imageCache.put(
       pageIndex,
       bytes,
       width: width,
@@ -534,3 +528,68 @@ class _ReaderMultiThreadItemState extends State<ReaderMultiThreadItem> {
     );
   }
 }
+
+// import 'package:material_ui/material_ui.dart';
+// import 'package:t_pdf_reader/src/reader/controllers/reader_state_controller.dart';
+// import 'package:t_pdf_reader/src/reader/controllers/types/page_offset.dart';
+// import 'package:t_pdf_reader/t_pdf_reader.dart';
+
+// class ReaderMultiThreadItem extends StatelessWidget {
+//   const new({
+//     super.key,
+//     required this.offset,
+//     required this.stateController,
+//     required this.worker,
+//     required this.controller,
+//   });
+//   final PageOffset offset;
+//   final ReaderStateController stateController;
+//   final IPageImageWorker worker;
+//   final TPdfController controller;
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final cache = stateController.pageImageCache.get(
+//       offset.pageIndex,
+//       width: offset.width,
+//       height: offset.height,
+//     );
+//     if (cache != null) {
+//       return Image.memory(
+//         cache,
+//         fit: .fitHeight,
+//         width: offset.width,
+//         height: offset.height,
+//       );
+//     }
+//     return FutureBuilder(
+//       future: worker.getImageLowQuality(
+//         offset.pageIndex,
+//         targetHeight: offset.height.toInt(),
+//       ),
+//       builder: (context, snapshot) {
+//         if (snapshot.connectionState == .waiting) {
+//           return Center(child: CircularProgressIndicator.adaptive());
+//         }
+//         final res = snapshot.data!;
+//         if (res.isErr) {
+//           return Placeholder();
+//         }
+//         final bytes = res.unwrap();
+//         stateController.pageImageCache.put(
+//           offset.pageIndex,
+//           bytes,
+//           width: offset.width,
+//           height: offset.height,
+//           quality: 100,
+//         );
+//         return Image.memory(
+//           bytes,
+//           fit: .fitHeight,
+//           width: offset.width,
+//           height: offset.height,
+//         );
+//       },
+//     );
+//   }
+// }

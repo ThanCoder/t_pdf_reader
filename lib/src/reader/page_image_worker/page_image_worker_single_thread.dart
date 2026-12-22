@@ -3,12 +3,24 @@
 part of 'i_page_image_worker.dart';
 
 class PageImageWorkerSingleThread extends IPageImageWorker {
-  final _worker = PdfReaderWorker();
+  final _worker = PdfMultiWorker.instance.w1;
   new(super.type);
 
+  int? _pdfId;
+
   @override
-  Future<Result<bool, PdfReaderWorkerOpenErrorResult>> open(String path) async {
-    return await _worker.open(path);
+  Future<void> init() async {
+    await _worker.init();
+  }
+
+  @override
+  Future<Result<bool, String>> open(String path) async {
+    final res = await _worker.openPdf(path);
+    if (res.isErr) {
+      return Err(res.unwrapError());
+    }
+    _pdfId = res.unwrap();
+    return Ok(true);
   }
 
   @override
@@ -20,6 +32,7 @@ class PageImageWorkerSingleThread extends IPageImageWorker {
     PageRenderImageType renderImageType = .jpg,
   }) async {
     return await _worker.getImage(
+      _pdfId!,
       pageIndex,
       quality: quality,
       targetHeight: targetHeight,
@@ -37,6 +50,7 @@ class PageImageWorkerSingleThread extends IPageImageWorker {
     PageRenderImageType renderImageType = .jpg,
   }) async {
     return await _worker.getImage(
+      _pdfId!,
       pageIndex,
       quality: quality,
       targetHeight: targetHeight,
@@ -47,11 +61,14 @@ class PageImageWorkerSingleThread extends IPageImageWorker {
 
   @override
   Future<void> close() async {
-    await _worker.close();
+    if(_pdfId != null){
+    await _worker.closePdf(_pdfId!);
+
+    }
   }
 
   @override
   Future<Result<List<PageSize>, String>> getAllPageSizes() async {
-    return await _worker.getAllPageSizes();
+    return await _worker.getPages(_pdfId!);
   }
 }

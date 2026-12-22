@@ -20,15 +20,20 @@ sealed class IReaderStateController {
 
   // stream
   final _con = StreamController<ReaderEvent>.broadcast();
+
   Stream<ReaderEvent> get stream => _con.stream;
 
   final PageImageCache pageImageCache = PageImageCache();
+
+  ///max 100mb
+  final HighImageCache highImageCache = HighImageCache();
   void addEvent(ReaderEvent event) {
     _con.add(event);
   }
 
   void clearAllCache() {
     pageImageCache.clear();
+    highImageCache.clear();
     visibleCachedPages.clear();
     pages.clear();
     pageOffsets.clear();

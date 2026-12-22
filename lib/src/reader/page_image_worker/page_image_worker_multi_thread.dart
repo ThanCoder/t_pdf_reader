@@ -3,22 +3,36 @@
 part of 'i_page_image_worker.dart';
 
 class PageImageWorkerMultiThread extends IPageImageWorker {
-  final _worker = PdfReaderWorker();
+  final _worker = PdfMultiWorker.instance.w1;
   // for hight quality
-  final _worker2 = PdfReaderWorker();
+  final _worker2 = PdfMultiWorker.instance.w2;
+
+  int? _pdf1Id;
+  int? _pdf2Id;
 
   new(super.type);
 
   @override
-  Future<Result<bool, PdfReaderWorkerOpenErrorResult>> open(String path) async {
-    // final res = await Future.wait([_worker.open(path), _worker2.open(path)]);
+  Future<void> init() async {
+    // await Future.wait([_worker.init(), _worker2.init()]);
+    await _worker.init();
+    await _worker2.init();
+  }
+
+  @override
+  Future<Result<bool, String>> open(String path) async {
     // return res.first;
-    final res = await _worker.open(path);
-    if (res.isErr) {
-      return res;
+    final w1Res = await _worker.openPdf(path);
+    if (w1Res.isErr) {
+      return Err(w1Res.unwrapError());
     }
-    await _worker2.open(path);
-    return res;
+    final w2Res = await _worker2.openPdf(path);
+    if (w2Res.isErr) {
+      return Err(w2Res.unwrapError());
+    }
+    _pdf1Id = w1Res.unwrap();
+    _pdf2Id = w2Res.unwrap();
+    return Ok(true);
   }
 
   @override
@@ -31,6 +45,7 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
   }) async {
     // print('getImageHighQuality: $pageIndex');
     return await _worker2.getImage(
+      _pdf2Id!,
       pageIndex,
       quality: quality,
       targetHeight: targetHeight,
@@ -50,6 +65,7 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
     // print('getImageLowQuality: $pageIndex');
 
     return await _worker.getImage(
+      _pdf2Id!,
       pageIndex,
       quality: quality,
       targetHeight: targetHeight,
@@ -60,12 +76,18 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
 
   @override
   Future<void> close() async {
-    await _worker.close();
-    await _worker2.close();
+    if (_pdf1Id != null) {
+      await _worker.closePdf(_pdf1Id!);
+    }
+    if (_pdf2Id != null) {
+      await _worker2.closePdf(_pdf2Id!);
+    }
+
+    // pdfium.FPDF_DestroyLibrary();
   }
 
   @override
   Future<Result<List<PageSize>, String>> getAllPageSizes() async {
-    return await _worker.getAllPageSizes();
+    return await _worker.getPages(_pdf1Id!);
   }
 }

@@ -11,7 +11,7 @@ class TPdfController extends ITPdfController {
 
   final TPdfWidgetBuilder widgetBuilder;
   final TPdfEventBuilder eventBuilder;
-  final IPageImageWorkerType pageImageWorkerType;
+  final PageImageWorkerType pageImageWorkerType;
 }
 
 class TPdfEventBuilder {

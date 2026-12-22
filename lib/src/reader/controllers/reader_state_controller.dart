@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:t_pdf_reader/src/reader/cache/high_image/high_image_cache.dart';
 
 import 'package:t_pdf_reader/src/reader/controllers/types/page_offset.dart';
 import 'package:than_pdf_engine/core/low_level_api/pdf_document.dart';

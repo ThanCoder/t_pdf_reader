@@ -20,7 +20,7 @@ class _MyReaderState extends State<MyReader> {
     final st = Stopwatch();
     st.start();
     controller = TPdfController(
-      pageImageWorkerType: .multiThread,
+      pageImageWorkerType: .singleThread,
       widgetBuilder: TPdfWidgetBuilder(
         footerBuilder: (context, pageOffset) => Container(
           width: pageOffset.width,
