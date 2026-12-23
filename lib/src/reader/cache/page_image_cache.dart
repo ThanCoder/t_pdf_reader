@@ -25,10 +25,10 @@ class PageImageCache {
   /// count
   int get count => _cache.length;
 
+  int _currentSize = 0;
+
   /// size
-  int get size {
-    return _cache.values.fold(0, (total, item) => total + item.data.length);
-  }
+  int get size => _currentSize;
 
   /// set config
   void setConfig(int maxCount, int maxSizeBytes) {
@@ -48,13 +48,34 @@ class PageImageCache {
     required double height,
     required int quality,
   }) {
-    _cache.remove(pageIndex);
+    final old = _cache.remove(pageIndex);
 
-    _cache[pageIndex] = PageImageCacheItem(data: data, width: width, height: height);
+    if (old != null) {
+      _currentSize -= old.data.length;
+    }
+
+    final item = PageImageCacheItem(data: data, width: width, height: height);
+
+    _cache[pageIndex] = item;
+
+    _currentSize += data.length;
 
     _evict();
 
     _con.add(const PageImageCachePut());
+  }
+
+  /// exists cache
+  bool exists(int page, {required double width, required double height}) {
+    final item = _cache[page];
+    if (item == null) return false;
+
+    final matches = item.width <= width && item.height <= height;
+
+    if (!matches) {
+      return false;
+    }
+    return true;
   }
 
   /// get data
@@ -88,13 +109,20 @@ class PageImageCache {
 
   /// remove data
   void remove(int page) {
-    _cache.remove(page);
+    final item = _cache.remove(page);
+
+    if (item != null) {
+      _currentSize -= item.data.length;
+    }
+
     _con.add(PageImageCacheRemove(page));
   }
 
   /// all clear
   void clear() {
     _cache.clear();
+    _currentSize = 0;
+
     _con.add(const PageImageCacheClear());
   }
 

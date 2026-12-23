@@ -9,8 +9,6 @@ mixin ReaderPdfListLogic {
   IPageImageWorker get worker;
 
   Widget buildPdfListWidget(BoxConstraints constraints) {
-    final placeholderBuilder = controller.widgetBuilder.placeholderBuilder;
-
     return StreamBuilder(
       stream: stateController.stream.whereType<UpdateVisibleCachedPages>(),
       builder: (context, asyncSnapshot) {
@@ -27,7 +25,33 @@ mixin ReaderPdfListLogic {
               left: left,
               width: p.width,
               height: p.height,
-              child: StreamBuilder(
+              child: ReaderListItem(
+                offset: p,
+                stateController: stateController,
+                worker: worker,
+                controller: controller,
+              ),
+            ),
+          );
+        }
+        return Stack(children: list);
+      },
+    );
+  }
+}
+
+/*
+ReaderSingleThreadItem(
+                offset: p,
+                stateController: stateController,
+                worker: worker,
+                imageCache: stateController.pageImageCache,
+                controller: controller,
+              ),
+            
+
+
+StreamBuilder(
                 stream: stateController.stream.where(
                   (e) => e is ScrollbarDragEvent || e is MobileScaleEnd,
                 ),
@@ -45,29 +69,13 @@ mixin ReaderPdfListLogic {
                       size: iconSize,
                     );
                   }
-                  if (controller.pageImageWorkerType == .multiThread) {
-                    return ReaderMultiThreadItem(
-                      offset: p,
-                      stateController: stateController,
-                      worker: worker,
-                      controller: controller,
-                    );
-                  } else {
-                    return ReaderSingleThreadItem(
-                      offset: p,
-                      stateController: stateController,
-                      worker: worker,
-                      imageCache: stateController.pageImageCache,
-                      controller: controller,
-                    );
-                  }
+                  return ReaderSingleThreadItem(
+                    offset: p,
+                    stateController: stateController,
+                    worker: worker,
+                    imageCache: stateController.pageImageCache,
+                    controller: controller,
+                  );
                 },
               ),
-            ),
-          );
-        }
-        return Stack(children: list);
-      },
-    );
-  }
-}
+ */

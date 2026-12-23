@@ -16,7 +16,7 @@ mixin ReaderAnimateLogic {
     animationController.addStatusListener((status) {
       if (status == AnimationStatus.completed ||
           status == AnimationStatus.dismissed) {
-        stateController.addEvent(ScrollEnd());
+        stateController.addEvent(const MobileScrollEnd());
       }
     });
 

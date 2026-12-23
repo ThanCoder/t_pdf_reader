@@ -1,7 +1,6 @@
 // ignore_for_file: public_member_api_docs
 
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,13 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:t_pdf_reader/src/reader/controllers/types/page_offset.dart';
 import 'package:t_pdf_reader/src/reader/controllers/types/scrollbar_info.dart';
 import 'package:t_pdf_reader/src/reader/page_image_worker/i_page_image_worker.dart';
-import 'package:t_pdf_reader/src/reader/ui/reader_multi_thread_item.dart';
+import 'package:t_pdf_reader/src/reader/ui/reader_list_item.dart';
 import 'package:t_pdf_reader/src/reader/ui_controllers/controller_stream.dart';
 import 'package:t_pdf_reader/src/reader/ui_controllers/empty_controllers/controller_stream_empty.dart';
 import 'package:t_pdf_reader/src/reader/ui_controllers/interfaces/i_controller_stream.dart';
-
 import 'package:t_pdf_reader/src/reader/controllers/reader_state_controller.dart';
-import 'package:t_pdf_reader/src/reader/ui/reader_single_thread_item.dart';
 import 'package:t_pdf_reader/src/reader/ui/reader_scrollbar.dart';
 import 'package:t_pdf_reader/src/reader/ui_controllers/controller_action.dart';
 import 'package:t_pdf_reader/src/reader/ui_controllers/controller_state.dart';
@@ -115,9 +112,19 @@ class _TPdfReaderState extends State<TPdfReader>
     keyboardFocusNode.dispose();
     stateController.clearImageCache();
     _visiableSub?.cancel();
-    // PaintingBinding.instance.imageCache.clear();
-    // PaintingBinding.instance.imageCache.clearLiveImages();
+    debugClearImageCache();
     super.dispose();
+  }
+
+  Future<void> debugClearImageCache() async {
+    final cache = PaintingBinding.instance.imageCache;
+
+    // print('Clear: ${cache.currentSizeBytes / 1024 / 1024} MB');
+
+    cache.clear();
+    cache.clearLiveImages();
+
+    await Future.delayed(const Duration(seconds: 2));
   }
 
   String? error;

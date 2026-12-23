@@ -49,6 +49,7 @@ class PageImageWorkerSingleThread extends IPageImageWorker {
     int quality = 20,
     PageRenderImageType renderImageType = .jpg,
   }) async {
+    if (_pdfId == null) return Err('_pdfId is null');
     return await _worker.getImage(
       _pdfId!,
       pageIndex,
@@ -61,14 +62,14 @@ class PageImageWorkerSingleThread extends IPageImageWorker {
 
   @override
   Future<void> close() async {
-    if(_pdfId != null){
-    await _worker.closePdf(_pdfId!);
-
+    if (_pdfId != null) {
+      await _worker.closePdf(_pdfId!);
     }
   }
 
   @override
   Future<Result<List<PageSize>, String>> getAllPageSizes() async {
+    if (_pdfId == null) return Err('_pdfId is null');
     return await _worker.getPages(_pdfId!);
   }
 }

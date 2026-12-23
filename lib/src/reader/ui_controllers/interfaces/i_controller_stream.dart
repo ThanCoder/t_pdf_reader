@@ -46,7 +46,7 @@ abstract class IControllerStream {
   Stream<MobileScaleEnd> get mobileScaleEnd;
 
   /// Emits an event when scrolling finishes.
-  Stream<ScrollEnd> get scrollEnd;
+  Stream<MobileScrollEnd> get scrollEnd;
 
   /// Emits events when the scale factor changes during a mobile scaling gesture.
   Stream<MobileScaleChanged> get mobileScaleChanged;

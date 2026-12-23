@@ -8,12 +8,22 @@ extension ReaderStateExt on Stream<ReaderEvent> {
   }
 }
 
-final class ReaderUIRebuild {
-  const new();
-}
-
 sealed class ReaderEvent {
   const new();
+
+  /// `ZoomChanged` Or `MobileScaleChanged`
+  bool get zoomAndScaledChanged =>
+      this is ZoomChanged || this is MobileScaleChanged;
+
+  /// scrollbar drag end event
+  ///
+  /// `ScrollbarDragEvent` Or `MobileScrollEnd`
+  bool get scrollbarDragEnd => switch (this) {
+    ScrollbarDragEvent(dragEnd: final dragEnd) => dragEnd,
+    MobileScrollEnd() => true,
+    MobileScaleStart() => false,
+    _ => false,
+  };
 }
 
 class PageRenderImageTypeChanged extends ReaderEvent {
@@ -91,7 +101,7 @@ class MobileScaleEnd extends ReaderEvent {
   const new();
 }
 
-class ScrollEnd extends ReaderEvent {
+class MobileScrollEnd extends ReaderEvent {
   const new();
 }
 
@@ -100,8 +110,8 @@ class MobileScaleChanged extends ReaderEvent {
 }
 
 class ScrollbarDragEvent extends ReaderEvent {
-  final bool scrollbarDragging;
-  const ScrollbarDragEvent(this.scrollbarDragging);
+  final bool dragEnd;
+  const ScrollbarDragEvent(this.dragEnd);
 }
 
 class ReaderReady extends ReaderEvent {

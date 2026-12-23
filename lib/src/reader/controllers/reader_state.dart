@@ -8,6 +8,7 @@ class ReaderState {
   double recentViewportHeight = 0;
   double recentViewportWidth = 0;
   bool scrollbarDragging = false;
+  bool scrollbarDragEnd = false;
   double zoom = 1.0;
   double maxZoom = 5.0;
   double minZoom = 0.1;

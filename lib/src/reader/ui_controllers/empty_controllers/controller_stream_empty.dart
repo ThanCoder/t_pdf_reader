@@ -29,7 +29,7 @@ class ControllerStreamEmpty extends IControllerStream {
   Stream<ScaleChanged> get scaleChanged => .empty();
 
   @override
-  Stream<ScrollEnd> get scrollEnd => .empty();
+  Stream<MobileScrollEnd> get scrollEnd => .empty();
 
   @override
   Stream<ScrollbarDragEvent> get scrollbarDragEvent => .empty();

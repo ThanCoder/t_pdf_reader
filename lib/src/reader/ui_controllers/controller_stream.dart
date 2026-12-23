@@ -37,7 +37,7 @@ class ControllerStream extends IControllerStream {
   Stream<ScaleChanged> get scaleChanged => _stream.whereType<ScaleChanged>();
 
   @override
-  Stream<ScrollEnd> get scrollEnd => _stream.whereType<ScrollEnd>();
+  Stream<MobileScrollEnd> get scrollEnd => _stream.whereType<MobileScrollEnd>();
 
   @override
   Stream<ScrollbarDragEvent> get scrollbarDragEvent =>

@@ -43,7 +43,7 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
     int quality = 100,
     PageRenderImageType renderImageType = .jpg,
   }) async {
-    // print('getImageHighQuality: $pageIndex');
+    if (_pdf2Id == null) return Err('_pdf2Id is null');
     return await _worker2.getImage(
       _pdf2Id!,
       pageIndex,
@@ -63,7 +63,7 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
     PageRenderImageType renderImageType = .jpg,
   }) async {
     // print('getImageLowQuality: $pageIndex');
-
+    if (_pdf1Id == null) return Err('_pdf1Id is null');
     return await _worker.getImage(
       _pdf2Id!,
       pageIndex,
@@ -88,6 +88,7 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
 
   @override
   Future<Result<List<PageSize>, String>> getAllPageSizes() async {
+    if (_pdf1Id == null) return Err('_pdf1Id is null');
     return await _worker.getPages(_pdf1Id!);
   }
 }

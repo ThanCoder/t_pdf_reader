@@ -32,6 +32,7 @@ sealed class IReaderStateController {
   }
 
   void clearAllCache() {
+    // print('Clear: ${pageImageCache.size.fileSizeLabel()}');
     pageImageCache.clear();
     highImageCache.clear();
     visibleCachedPages.clear();

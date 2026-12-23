@@ -49,11 +49,11 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
   /// User zoom / scale လုပ်နေတုန်း
   /// ချက်ချင်း LOW render မလုပ်ဘဲ
   /// ဒီအချိန်လောက် ငြိမ်သွားမှ render လုပ်မယ်။
-  static const _lowQualityDelay = Duration(milliseconds: 150);
+  final _lowQualityDelay = Duration(milliseconds: 150);
 
   /// LOW ပြီးသွားပြီး
   /// HIGH မစခင် စောင့်မယ့်အချိန်။
-  static const _highQualityDelay = Duration(milliseconds: 100);
+  final _highQualityDelay = Duration(milliseconds: 100);
 
   @override
   void initState() {
@@ -78,6 +78,28 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
     // --------------------------------
 
     _loadLowQuality();
+  }
+
+  // ============================================================
+  // Dispose
+  // ============================================================
+
+  @override
+  void dispose() {
+    _lowQualityTimer?.cancel();
+    _highQualityTimer?.cancel();
+
+    _lowRequestId++;
+    _highRequestId++;
+
+    // HIGH က ReaderSingleThreadItem lifetime ပဲ။
+    _highQualityImage = null;
+    _imagePro?.evict();
+
+    _subscription?.cancel();
+    _visiblePageSub?.cancel();
+
+    super.dispose();
   }
 
   // ============================================================
@@ -109,12 +131,20 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
   // State Event
   // ============================================================
 
-  void _onStateEvent(Object event) {
+  void _onStateEvent(ReaderEvent e) {
+    if (e is UpdateVisiblePages) return;
+    if (e is ScrollbarDragEvent) {
+      // print('ScrollbarDragEvent: ${e.dragEnd}');
+      if (e.dragEnd) {
+        return;
+      }
+    }
+    // print('[ReaderSingleThreadItem]: $e');
     // --------------------------------
     // Zoom / Mobile Scale
     // --------------------------------
 
-    if (event is ZoomChanged || event is MobileScaleChanged) {
+    if (e.zoomAndScaledChanged) {
       _scheduleLowQuality();
       return;
     }
@@ -123,16 +153,9 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
     // User Jump
     // --------------------------------
 
-    if (event is UserJumpChanged) {
-      _scheduleLowQuality();
-      return;
-    }
-
-    // --------------------------------
-    // Scroll End
-    // --------------------------------
-
-    if (event is ScrollEnd) {
+    if (e is UserJumpChanged ||
+        e is MobileScrollEnd ||
+        e is ScrollbarDragEvent) {
       _scheduleLowQuality();
       return;
     }
@@ -351,33 +374,20 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
   }
 
   // ============================================================
-  // Dispose
-  // ============================================================
-
-  @override
-  void dispose() {
-    _lowQualityTimer?.cancel();
-    _highQualityTimer?.cancel();
-
-    _lowRequestId++;
-    _highRequestId++;
-
-    // HIGH က ReaderSingleThreadItem lifetime ပဲ။
-    _highQualityImage = null;
-    _imagePro?.evict();
-
-    _subscription?.cancel();
-    _visiblePageSub?.cancel();
-
-    super.dispose();
-  }
-
-  // ============================================================
   // Build
   // ============================================================
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: widget.stateController.stream.whereType<ScrollbarDragEvent>(),
+      builder: (context, asyncSnapshot) {
+        return _body;
+      },
+    );
+  }
+
+  Widget get _body {
     if (widget.stateController.state.scrollbarDragging) {
       final iconSize = min(widget.offset.width, widget.offset.height) * 0.4;
       return Icon(Icons.image_not_supported_outlined, size: iconSize);
@@ -433,3 +443,18 @@ class _ReaderSingleThreadItemState extends State<ReaderSingleThreadItem> {
     // );
   }
 }
+
+//   void printImageMemory() {
+//     final cache = PaintingBinding.instance.imageCache;
+
+//     debugPrint('''
+// ========== IMAGE CACHE ==========
+// Current Count   : ${cache.currentSize}
+// Current Bytes   : ${cache.currentSizeBytes / 1024 / 1024} MB
+// Live Count      : ${cache.liveImageCount}
+// Pending Count   : ${cache.pendingImageCount}
+// Maximum Count   : ${cache.maximumSize}
+// Maximum Bytes   : ${cache.maximumSizeBytes / 1024 / 1024} MB
+// =================================
+// ''');
+//   }

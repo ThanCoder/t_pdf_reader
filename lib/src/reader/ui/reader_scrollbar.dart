@@ -63,12 +63,14 @@ class ReaderScrollbar extends StatelessWidget {
           child: GestureDetector(
             onVerticalDragStart: (_) {
               stateController.state.scrollbarDragging = true;
-              stateController.addEvent(ScrollbarDragEvent(true));
+              stateController.state.scrollbarDragEnd = false;
+              stateController.addEvent(ScrollbarDragEvent(false));
               animationController.stop();
             },
             onVerticalDragEnd: (details) {
               stateController.state.scrollbarDragging = false;
-              stateController.addEvent(ScrollbarDragEvent(false));
+              stateController.state.scrollbarDragEnd = true;
+              stateController.addEvent(ScrollbarDragEvent(true));
             },
             onVerticalDragUpdate: (details) {
               final info = stateController.state.scrollbarInfo;

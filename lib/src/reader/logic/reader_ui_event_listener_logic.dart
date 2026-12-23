@@ -57,7 +57,7 @@ mixin ReaderUiEventListenerLogic {
         } else {
           // 🟢 Velocity မရှိဘဲ လက်လွှတ်လိုက်ရုံနဲ့ Scroll ရပ်သွားချိန်
           if (!useMobileScale) {
-            stateController.addEvent(ScrollEnd());
+            stateController.addEvent(const MobileScrollEnd());
           }
         }
       },
