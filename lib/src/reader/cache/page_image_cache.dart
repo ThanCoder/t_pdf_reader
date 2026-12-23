@@ -70,7 +70,7 @@ class PageImageCache {
     final item = _cache[page];
     if (item == null) return false;
 
-    final matches = item.width <= width && item.height <= height;
+    final matches = item.width == width && item.height == height;
 
     if (!matches) {
       return false;
@@ -79,24 +79,34 @@ class PageImageCache {
   }
 
   /// get data
-  Uint8List? get(int page, {required double width, required double height}) {
+  Uint8List? get(int page) {
     final item = _cache[page];
 
     if (item == null) return null;
 
-    final matches = item.width <= width && item.height <= height;
-
-    if (!matches) {
-      _cache.remove(page);
-      return null;
-    }
-
-    // LRU:
-    // ပြန်သုံးတဲ့ item ကို နောက်ဆုံးသို့ ရွှေ့မယ်။
+    // LRU
     _cache.remove(page);
     _cache[page] = item;
 
     return item.data;
+  }
+
+  /// get data
+  Uint8List? getWH(int page, {required double width, required double height}) {
+    final item = _cache[page];
+
+    if (item == null) return null;
+
+    final matches = item.width == width && item.height == height;
+
+    if (matches) {
+      // LRU
+      _cache.remove(page);
+      _cache[page] = item;
+
+      return item.data;
+    }
+    return null;
   }
 
   void _evict() {

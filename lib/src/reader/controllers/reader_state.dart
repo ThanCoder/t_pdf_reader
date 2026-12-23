@@ -29,6 +29,6 @@ class ReaderState {
   int pageImageLowQuality = 10;
   PageRenderImageType renderImageType = .jpg;
   int visiableCachedPagesCount = 0;
-
   List<int> visiablePages = [];
+  bool pageItemDebugMode = false;
 }

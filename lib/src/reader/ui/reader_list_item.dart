@@ -4,10 +4,13 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:t_pdf_reader/src/reader/cache/page_image_cache.dart';
+import 'package:t_pdf_reader/src/reader/controllers/reader_state.dart';
 import 'package:t_pdf_reader/src/reader/page_image_worker/i_page_image_worker.dart';
 import 'package:t_pdf_reader/src/reader/controllers/reader_state_controller.dart';
 import 'package:t_pdf_reader/src/reader/controllers/types/page_offset.dart';
 import 'package:t_pdf_reader/src/reader/t_pdf_reader.dart';
+import 'package:than_pdf_engine/core/low_level_api/pdf_document.dart';
 
 class ReaderListItem extends StatefulWidget {
   const new({
@@ -30,14 +33,16 @@ class _ReaderListItemState extends State<ReaderListItem> {
   StreamSubscription? _subscription;
   StreamSubscription? _visiblePageSub;
 
-  late final state = widget.stateController.state;
-  late final pageIndex = widget.offset.pageIndex;
-  late final pageImageLowQuality = state.pageImageLowQuality;
-  late final width = widget.offset.width;
-  late final height = widget.offset.height;
-  late final imageType = widget.stateController.state.renderImageType;
-  late final imageCache = widget.stateController.pageImageCache;
-  late final highImageCache = widget.stateController.highImageCache;
+  ReaderState get state => widget.stateController.state;
+  int get pageIndex => widget.offset.pageIndex;
+  int get pageImageLowQuality => state.pageImageLowQuality;
+  double get width => widget.offset.width;
+  double get height => widget.offset.height;
+  PageRenderImageType get imageType =>
+      widget.stateController.state.renderImageType;
+  PageImageCache get lowImageCache => widget.stateController.pageImageCache;
+  PageImageCache get highImageCache => widget.stateController.highImageCache;
+  // builder
   late final pageImageLoadingBuilder =
       widget.controller.widgetBuilder.pageImageLoadingBuilder;
   late final placeholderBuilder =
@@ -46,7 +51,6 @@ class _ReaderListItemState extends State<ReaderListItem> {
 
   int _lowRequestId = 0;
   int _highRequestId = 0;
-  Uint8List? _highQualityImage;
 
   double? _lastWidth;
   double? _lastHeight;
@@ -56,8 +60,38 @@ class _ReaderListItemState extends State<ReaderListItem> {
   Timer? _lowQualityTimer;
   Timer? _highQualityTimer;
 
-  bool get _hasLowImage =>
-      imageCache.exists(pageIndex, width: width, height: height);
+  Uint8List? get _lowQualityImage => lowImageCache.get(pageIndex);
+  set _lowQualityImage(Uint8List bytes) {
+    lowImageCache.put(
+      pageIndex,
+      bytes,
+      width: width,
+      height: height,
+      quality: pageImageLowQuality,
+    );
+  }
+
+  Uint8List? get _lowQualityImageWH =>
+      lowImageCache.getWH(pageIndex, width: width, height: height);
+
+  Uint8List? get _highQualityImage =>
+      highImageCache.getWH(pageIndex, width: width, height: height);
+  // setter
+  set _highQualityImage(Uint8List? bytes) {
+    if (bytes == null) {
+      highImageCache.remove(pageIndex);
+      return;
+    }
+    highImageCache.put(
+      pageIndex,
+      bytes,
+      width: width,
+      height: height,
+      quality: 100,
+    );
+  }
+
+  bool get _hasLowImage => _lowQualityImage != null;
 
   @override
   void initState() {
@@ -99,6 +133,33 @@ class _ReaderListItemState extends State<ReaderListItem> {
     super.dispose();
   }
 
+  Future<Uint8List?> get _getLowImageFromWorker async {
+    final res = await widget.worker.getImageLowQuality(
+      pageIndex,
+      quality: pageImageLowQuality,
+      targetHeight: height.toInt(),
+      targetWidth: width.toInt(),
+      renderImageType: imageType,
+    );
+    if (res.isOk) {
+      return res.unwrap();
+    }
+    return null;
+  }
+
+  Future<Uint8List?> get _getHighImageFromWorker async {
+    final res = await widget.worker.getImageHighQuality(
+      pageIndex,
+      targetHeight: height.toInt(),
+      targetWidth: width.toInt(),
+      renderImageType: imageType,
+    );
+    if (res.isOk) {
+      return res.unwrap();
+    }
+    return null;
+  }
+
   // ============================================================
   // Visible Page
   // ============================================================
@@ -107,8 +168,6 @@ class _ReaderListItemState extends State<ReaderListItem> {
     if (!mounted) return;
 
     final visiblePages = widget.stateController.state.visiablePages;
-
-    final pageIndex = widget.offset.pageIndex;
 
     if (!visiblePages.contains(pageIndex)) {
       // Visible မဟုတ်တော့ရင် pending HIGH ကို cancel
@@ -142,6 +201,7 @@ class _ReaderListItemState extends State<ReaderListItem> {
     // --------------------------------
 
     if (e.zoomAndScaledChanged) {
+      _highQualityImage = null;
       _scheduleLowQuality();
       return;
     }
@@ -205,7 +265,7 @@ class _ReaderListItemState extends State<ReaderListItem> {
     final requestId = ++_lowRequestId;
 
     // Cache
-    final cached = imageCache.get(pageIndex, width: width, height: height);
+    final cached = _lowQualityImage;
     // cache ရှိရင်
     if (cached != null) {
       if (!mounted || requestId != _lowRequestId) {
@@ -220,27 +280,18 @@ class _ReaderListItemState extends State<ReaderListItem> {
       return;
     }
     // မရှိရင်
-    final image = await widget.worker.getImageLowQuality(
-      pageIndex,
-      quality: pageImageLowQuality,
-      targetHeight: height.toInt(),
-      targetWidth: width.toInt(),
-      renderImageType: imageType,
-    );
+    final bytes = await _getLowImageFromWorker;
 
     if (!mounted || requestId != _lowRequestId) {
       return;
     }
+    if (bytes == null) {
+      debugPrint('Page Index: $pageIndex - [_getLowImageFromWorker] error');
+      return;
+    }
 
-    final bytes = image.unwrap();
     // set cache
-    imageCache.put(
-      pageIndex,
-      bytes,
-      width: width,
-      height: height,
-      quality: pageImageLowQuality,
-    );
+    _lowQualityImage = bytes;
 
     _lastWidth = width;
     _lastHeight = height;
@@ -271,14 +322,13 @@ class _ReaderListItemState extends State<ReaderListItem> {
     // Render HIGH
     // --------------------------------
 
-    final image = await widget.worker.getImageHighQuality(
-      pageIndex,
-      targetHeight: height.toInt(),
-      targetWidth: width.toInt(),
-      renderImageType: imageType,
-    );
+    final bytes = await _getHighImageFromWorker;
 
     if (!mounted || requestId != _highRequestId) {
+      return;
+    }
+    if (bytes == null) {
+      debugPrint('Page Index: $pageIndex - [_getHighImageFromWorker] error');
       return;
     }
 
@@ -286,26 +336,66 @@ class _ReaderListItemState extends State<ReaderListItem> {
     // HIGH = memory only
     // --------------------------------
 
-    final bytes = image.unwrap();
-
     _highQualityImage = bytes;
 
     setState(() {});
+
+    _lowFeedbackImage();
+  }
+
+  Future<void> _lowFeedbackImage() async {
+    final img = _lowQualityImageWH;
+    // ရှိနေရင် မထည့်တော့ဘူး
+    if (img != null) return;
+
+    final requestId = ++_lowRequestId;
+
+    final bytes = await _getLowImageFromWorker;
+
+    if (!mounted || requestId != _lowRequestId) {
+      return;
+    }
+    if (bytes == null) {
+      debugPrint(
+        '[_lowFeedbackImage]: Page Index: $pageIndex - [_getLowImageFromWorker] error',
+      );
+      return;
+    }
+    _lowQualityImage = bytes;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final content = Column(
       children: [
         Expanded(child: _image),
         if (footerBuilder != null) footerBuilder!(context, widget.offset),
       ],
     );
+
+    if (state.pageItemDebugMode) {
+      return Stack(
+        children: [
+          content,
+          if (_highQualityImage != null)
+            Positioned(
+              child: Text(
+                'High Quality',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: .bold,
+                  color: Colors.green,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+    return content;
   }
 
   Widget get _image {
-    final cached = imageCache.get(pageIndex, width: width, height: height);
-    final bytes = _highQualityImage ?? cached;
+    final bytes = _highQualityImage ?? _lowQualityImage;
 
     if (bytes != null) {
       return SizedBox.expand(

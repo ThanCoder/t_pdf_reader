@@ -10,6 +10,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // TWidgets.instance.
+   if (Platform.isAndroid) {
+      ThanPkg.android.app.toggleKeepScreenOn(isKeep: true);
+    }
 
   runApp(
     MaterialApp(

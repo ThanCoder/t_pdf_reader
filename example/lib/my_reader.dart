@@ -1,8 +1,11 @@
 // ignore_for_file: avoid_print
 
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:t_pdf_reader/t_pdf_reader.dart';
+import 'package:than_pkg/than_pkg.dart';
 
 class MyReader extends StatefulWidget {
   const MyReader({super.key, required this.path});
@@ -63,22 +66,37 @@ class _MyReaderState extends State<MyReader> {
     });
 
     super.initState();
+    if (Platform.isAndroid) {
+      ThanPkg.android.app.showFullScreen();
+    }
   }
 
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
+    if (Platform.isAndroid) {
+      ThanPkg.android.app.hideFullScreen();
+      ThanPkg.android.app.requestOrientation(type: .portrait);
+    }
   }
 
   bool darkMode = false;
+  bool _isLandscaped = false;
+
+  void jumpPage() {
+    showDialog(
+      context: context,
+      builder: (context) => PdfPageJumpDialog(controller: controller),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: darkMode ? .dark() : .light(),
       child: Scaffold(
-        appBar: AppBar(title: Text('Pdf Reader')),
+        appBar: Platform.isAndroid ? null : AppBar(title: Text('Pdf Reader')),
         body: StreamBuilder(
           stream: controller.attached,
           builder: (context, asyncSnapshot) {
@@ -123,6 +141,7 @@ class _MyReaderState extends State<MyReader> {
             child: Row(
               spacing: 8,
               children: [
+                _landscapedToggler(),
                 PdfPageListener(controller: controller, onClicked: jumpPage),
                 PdfZoomOut(controller: controller),
                 PdfZoomIn(controller: controller),
@@ -153,10 +172,16 @@ class _MyReaderState extends State<MyReader> {
     );
   }
 
-  void jumpPage() {
-    showDialog(
-      context: context,
-      builder: (context) => PdfPageJumpDialog(controller: controller),
+  Widget _landscapedToggler() {
+    return IconButton(
+      onPressed: () async {
+        if (!Platform.isAndroid) return;
+        _isLandscaped = !_isLandscaped;
+        ThanPkg.android.app.requestOrientation(
+          type: _isLandscaped ? .landscape : .portrait,
+        );
+      },
+      icon: Icon(Icons.rotate_right),
     );
   }
 }

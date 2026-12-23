@@ -23,10 +23,10 @@ sealed class IReaderStateController {
 
   Stream<ReaderEvent> get stream => _con.stream;
 
-  final PageImageCache pageImageCache = PageImageCache();
+  final pageImageCache = PageImageCache();
 
   ///max 100mb
-  final HighImageCache highImageCache = HighImageCache();
+  final highImageCache = PageImageCache(maxSizeBytes: 100 * 1024 * 1024);
   void addEvent(ReaderEvent event) {
     _con.add(event);
   }
