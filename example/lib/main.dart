@@ -35,16 +35,19 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    for (var f in dir.listSync()) {
-      if (!f.path.endsWith('.pdf')) continue;
-      files.add(f.path);
+    if (dir.existsSync()) {
+      for (var f in dir.listSync()) {
+        if (!f.path.endsWith('.pdf')) continue;
+        files.add(f.path);
+      }
+      setState(() {});
     }
-    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(),
       body: DropTarget(
         enable: dropEnable,
         onDragDone: (details) async {
@@ -87,6 +90,7 @@ class _MyAppState extends State<MyApp> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            routeWidget('storage/emulated/0/ts.pdf'),
             ListTile(
               title: Text('Thumbnail Gen'),
               onTap: () {

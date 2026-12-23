@@ -38,6 +38,11 @@ class _ReaderListItemState extends State<ReaderListItem> {
   late final imageType = widget.stateController.state.renderImageType;
   late final imageCache = widget.stateController.pageImageCache;
   late final highImageCache = widget.stateController.highImageCache;
+  late final pageImageLoadingBuilder =
+      widget.controller.widgetBuilder.pageImageLoadingBuilder;
+  late final placeholderBuilder =
+      widget.controller.widgetBuilder.placeholderBuilder;
+  late final footerBuilder = widget.controller.widgetBuilder.footerBuilder;
 
   int _lowRequestId = 0;
   int _highRequestId = 0;
@@ -288,11 +293,6 @@ class _ReaderListItemState extends State<ReaderListItem> {
     setState(() {});
   }
 
-  late final pageImageLoadingBuilder =
-      widget.controller.widgetBuilder.pageImageLoadingBuilder;
-  late final placeholderBuilder =
-      widget.controller.widgetBuilder.placeholderBuilder;
-  late final footerBuilder = widget.controller.widgetBuilder.footerBuilder;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -308,12 +308,14 @@ class _ReaderListItemState extends State<ReaderListItem> {
     final bytes = _highQualityImage ?? cached;
 
     if (bytes != null) {
-      return Image.memory(
-        bytes,
-        fit: .fill,
-        gaplessPlayback: true,
-        width: width,
-        height: height,
+      return SizedBox.expand(
+        child: Image.memory(
+          bytes,
+          fit: .fitWidth,
+          gaplessPlayback: true,
+          width: width,
+          // height: height,
+        ),
       );
     }
 
