@@ -98,23 +98,21 @@ class _MyAppState extends State<MyApp> {
 
   Widget get bodyWidget {
     return SingleChildScrollView(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(height: 120),
-            ListTile(
-              title: Text('Thumbnail Gen'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => ThumbPage(dir: dir)),
-                );
-              },
-            ),
-            ...files.map((e) => routeWidget(e)),
-          ],
-        ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // SizedBox(height: 120),
+          ListTile(
+            title: Text('Thumbnail Gen'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ThumbPage(dir: dir)),
+              );
+            },
+          ),
+          ...files.map((e) => routeWidget(e)),
+        ],
       ),
     );
   }

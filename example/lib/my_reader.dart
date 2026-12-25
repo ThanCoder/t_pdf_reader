@@ -3,7 +3,6 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:t_pdf_reader/t_pdf_reader.dart';
 import 'package:than_pkg/than_pkg.dart';
 
@@ -16,10 +15,12 @@ class MyReader extends StatefulWidget {
 }
 
 class _MyReaderState extends State<MyReader> {
-  late final TPdfController controller;
+  final TPdfController controller = .new();
 
   @override
   void initState() {
+    /*
+
     final st = Stopwatch();
     st.start();
     controller = TPdfController(
@@ -64,6 +65,7 @@ class _MyReaderState extends State<MyReader> {
       //   );
       // });
     });
+    */
 
     super.initState();
     if (Platform.isAndroid) {
@@ -85,10 +87,10 @@ class _MyReaderState extends State<MyReader> {
   bool _isLandscaped = false;
 
   void jumpPage() {
-    showDialog(
-      context: context,
-      builder: (context) => PdfPageJumpDialog(controller: controller),
-    );
+    // showDialog(
+    //   context: context,
+    //   builder: (context) => PdfPageJumpDialog(controller: controller),
+    // );
   }
 
   @override
@@ -97,34 +99,32 @@ class _MyReaderState extends State<MyReader> {
       data: darkMode ? .dark() : .light(),
       child: Scaffold(
         appBar: Platform.isAndroid ? null : AppBar(title: Text('Pdf Reader')),
-        body: StreamBuilder(
-          stream: controller.attached,
-          builder: (context, asyncSnapshot) {
-            return Stack(
-              children: [
-                Positioned.fill(
-                  top: 50,
-                  child: ColorFiltered(
-                    colorFilter: .mode(
-                      Colors.white,
-                      darkMode ? .difference : .dstIn,
-                    ),
-                    child: TPdfReader(
-                      path: widget.path,
-                      controller: controller,
-                    ),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              top: 50,
+              child: ColorFiltered(
+                colorFilter: .mode(
+                  Colors.white,
+                  darkMode ? .difference : .dstIn,
+                ),
+                child: Container(
+                  color: Colors.grey,
+                  child: TPdfReader.file(
+                    File(widget.path),
+                    controller: controller,
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 50,
-                  child: testHeaderWidget(),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 50,
+              child: testHeaderWidget(),
+            ),
+          ],
         ),
       ),
     );
@@ -138,33 +138,38 @@ class _MyReaderState extends State<MyReader> {
           color: col.surfaceContainer,
           child: SingleChildScrollView(
             scrollDirection: .horizontal,
-            child: Row(
-              spacing: 8,
-              children: [
-                _landscapedToggler(),
-                PdfPageListener(controller: controller, onClicked: jumpPage),
-                PdfZoomOut(controller: controller),
-                PdfZoomIn(controller: controller),
-                PdfZoomListener(controller: controller),
-                IconButton(
-                  onPressed: () {
-                    darkMode = !darkMode;
-                    setState(() {});
-                  },
-                  icon: Icon(
-                    darkMode
-                        ? Icons.dark_mode_outlined
-                        : Icons.light_mode_outlined,
-                  ),
-                ),
-                PdfScrollbarToggler(controller: controller),
-                PdfCacheImageListener(controller: controller),
+            child: StreamBuilder(
+              stream: controller.event.attached,
+              builder: (context, asyncSnapshot) {
+                return Row(
+                  spacing: 8,
+                  children: [
+                    _landscapedToggler(),
+                    // PdfPageListener(controller: controller, onClicked: jumpPage),
+                    PdfZoomOut(controller: controller),
+                    PdfZoomIn(controller: controller),
+                    // PdfZoomListener(controller: controller),
+                    IconButton(
+                      onPressed: () {
+                        darkMode = !darkMode;
+                        setState(() {});
+                      },
+                      icon: Icon(
+                        darkMode
+                            ? Icons.dark_mode_outlined
+                            : Icons.light_mode_outlined,
+                      ),
+                    ),
+                    // PdfScrollbarToggler(controller: controller),
+                    // PdfCacheImageListener(controller: controller),
 
-                PdfRenderImageTypeView(controller: controller),
-                PdfPreloadPageView(controller: controller),
-                PdfVisiableCachedPageView(controller: controller),
-                PdfThreadLabelView(controller: controller),
-              ],
+                    // PdfRenderImageTypeView(controller: controller),
+                    // PdfPreloadPageView(controller: controller),
+                    // PdfVisiableCachedPageView(controller: controller),
+                    // PdfThreadLabelView(controller: controller),
+                  ],
+                );
+              },
             ),
           ),
         );
