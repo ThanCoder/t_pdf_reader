@@ -1,3 +1,7 @@
+# 2.2.0
+
+- Upgrade `than_pdf_engine`
+
 # 2.1.0
 
 - Fixed `totalPage` 

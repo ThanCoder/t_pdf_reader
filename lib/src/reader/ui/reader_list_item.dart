@@ -321,7 +321,7 @@ class _ReaderListItemState extends State<ReaderListItem> {
     // --------------------------------
     // Render HIGH
     // --------------------------------
-
+    // print('[fetch high]: W:${widget.offset.width}-H:${widget.offset.height}');
     final bytes = await _getHighImageFromWorker;
 
     if (!mounted || requestId != _highRequestId) {
@@ -401,7 +401,7 @@ class _ReaderListItemState extends State<ReaderListItem> {
       return SizedBox.expand(
         child: Image.memory(
           bytes,
-          fit: .fitWidth,
+          fit: .fill,
           gaplessPlayback: true,
           width: width,
           // height: height,

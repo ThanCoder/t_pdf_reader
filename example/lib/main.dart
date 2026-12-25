@@ -10,9 +10,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // TWidgets.instance.
-   if (Platform.isAndroid) {
-      ThanPkg.android.app.toggleKeepScreenOn(isKeep: true);
-    }
+  if (Platform.isAndroid) {
+    ThanPkg.android.app.toggleKeepScreenOn(isKeep: true);
+  }
 
   runApp(
     MaterialApp(
@@ -33,17 +33,27 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   bool dropEnable = true;
 
-  final dir = Directory('/home/thancoder/Documents/PDF');
+  final dir = Directory(
+    Platform.isAndroid ? 'storage/emulated/0' : '/home/thancoder/Documents/PDF',
+  );
   List<String> files = [];
   @override
   void initState() {
     super.initState();
-    if (dir.existsSync()) {
-      for (var f in dir.listSync()) {
-        if (!f.path.endsWith('.pdf')) continue;
-        files.add(f.path);
+    _fetch();
+  }
+
+  Future<void> _fetch() async {
+    try {
+      if (dir.existsSync()) {
+        for (var f in dir.listSync()) {
+          if (!f.path.endsWith('.pdf')) continue;
+          files.add(f.path);
+        }
+        setState(() {});
       }
-      setState(() {});
+    } catch (e) {
+      debugPrint(e.toString());
     }
   }
 
@@ -67,23 +77,22 @@ class _MyAppState extends State<MyApp> {
         },
         child: bodyWidget,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          try {
-            if (!await ThanPkg.platform.isStoragePermissionGranted()) {
-              await ThanPkg.platform.requestStoragePermission();
-            }
-            // await TPdfCoreThumbnailer.extractImageAndSave(
-            //   pageIndex: 1,
-            //   '/home/thancoder/Documents/pdf/test2.pdf',
-            //   savePath: 'out.png',
-            //   overrideExistsImage: true,
-            // );
-          } catch (e) {
-            debugPrint(e.toString());
+      floatingActionButton: _action(),
+    );
+  }
+
+  FloatingActionButton _action() {
+    return FloatingActionButton(
+      onPressed: () async {
+        try {
+          if (!await ThanPkg.platform.isStoragePermissionGranted()) {
+            await ThanPkg.platform.requestStoragePermission();
           }
-        },
-      ),
+          _fetch();
+        } catch (e) {
+          debugPrint(e.toString());
+        }
+      },
     );
   }
 
@@ -93,7 +102,7 @@ class _MyAppState extends State<MyApp> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            routeWidget('storage/emulated/0/ts.pdf'),
+            SizedBox(height: 120),
             ListTile(
               title: Text('Thumbnail Gen'),
               onTap: () {
@@ -112,14 +121,16 @@ class _MyAppState extends State<MyApp> {
 
   Widget routeWidget(String path) {
     final name = path.split('/').last;
-    return TextButton(
-      onPressed: () {
+    return ListTile(
+      tileColor: Theme.of(context).colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+      title: Text(name),
+      onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => MyReader(path: path)),
         );
       },
-      child: Text(name),
     );
   }
 

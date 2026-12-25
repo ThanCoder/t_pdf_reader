@@ -15,7 +15,7 @@ class PageImageWorkerSingleThread extends IPageImageWorker {
 
   @override
   Future<Result<bool, String>> open(String path) async {
-    final res = await _worker.openPdf(path);
+    final res = await _worker.openPdf(.file(File(path)));
     if (res.isErr) {
       return Err(res.unwrapError());
     }

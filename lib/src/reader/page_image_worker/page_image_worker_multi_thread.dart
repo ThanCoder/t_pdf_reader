@@ -22,11 +22,11 @@ class PageImageWorkerMultiThread extends IPageImageWorker {
   @override
   Future<Result<bool, String>> open(String path) async {
     // return res.first;
-    final w1Res = await _worker.openPdf(path);
+    final w1Res = await _worker.openPdf(.file(File(path)));
     if (w1Res.isErr) {
       return Err(w1Res.unwrapError());
     }
-    final w2Res = await _worker2.openPdf(path);
+    final w2Res = await _worker2.openPdf(.file(File(path)));
     if (w2Res.isErr) {
       return Err(w2Res.unwrapError());
     }

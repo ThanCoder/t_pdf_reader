@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs
 
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:than_pdf_engine/core/high_level_api/multi_worker/pdf_multi_worker.dart';
