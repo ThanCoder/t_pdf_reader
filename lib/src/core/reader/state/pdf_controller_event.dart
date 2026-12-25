@@ -11,6 +11,7 @@ sealed class PdfControllerEvent {
   bool get isLoading => this is Loading;
   bool get isScreenSizeChanged => this is ScreenSizeChanged;
   bool get isPageSizeChanged => this is PageSizeChanged;
+  bool get isZoomChanged => this is ZoomChanged;
 
   factory PdfControllerEvent.loading() => const Loading();
   factory PdfControllerEvent.initalized() => const Initalized();
@@ -28,6 +29,7 @@ extension PdfControllerEventX on Stream<PdfControllerEvent> {
   Stream<Error> get error => whereType<Error>();
   Stream<Loading> get loading => whereType<Loading>();
   Stream<PageSizeChanged> get pageSizeChanged => whereType<PageSizeChanged>();
+  Stream<ZoomChanged> get zoomChanged => whereType<ZoomChanged>();
   Stream<ScreenSizeChanged> get screenSizeChanged =>
       whereType<ScreenSizeChanged>();
 

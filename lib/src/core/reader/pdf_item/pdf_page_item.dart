@@ -28,7 +28,12 @@ class _PdfPageItemState extends State<PdfPageItem> {
         _load();
         return;
       }
+      if (e.isZoomChanged) {
+        _load();
+        return;
+      }
     });
+    // scroll ဆွဲနေရင် ရပ်တန့်ထားမယ်
     if (!widget.controller.state.scrollDragging) {
       _load();
     }
@@ -39,6 +44,7 @@ class _PdfPageItemState extends State<PdfPageItem> {
     _lowRequest?.release();
     _highRequest?.release();
     _sub?.cancel();
+    // print('[dispose item]: $page');
     super.dispose();
   }
 
@@ -116,7 +122,7 @@ class _PdfPageItemState extends State<PdfPageItem> {
       height: h,
       child: Image.memory(
         _image!.data,
-        fit: BoxFit.fill,
+        fit: BoxFit.fitHeight,
         gaplessPlayback: true,
         width: w,
         height: h,

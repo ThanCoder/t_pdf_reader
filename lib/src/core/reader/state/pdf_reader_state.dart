@@ -11,3 +11,7 @@ class PdfReaderState {
   double screenHeight = 0;
   double screenWidth = 0;
 }
+
+class PageState {
+  List<PageSize> originalPages = [];
+}

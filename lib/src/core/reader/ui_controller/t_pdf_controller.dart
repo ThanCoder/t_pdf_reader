@@ -23,21 +23,29 @@ extension TPdfControllerEvX on Stream<TPdfControllerEv> {
   Stream<Detached> get detached => whereType<Detached>();
 }
 
+/// ui controller
 class TPdfController {
   final _con = StreamController<TPdfControllerEv>.broadcast();
 
   /// reader `attach` or `detach`
   Stream<TPdfControllerEv> get event => _con.stream;
+  bool _isAttached = false;
+  bool get isAttached => _isAttached;
 
   IAction _action = .empty();
   IAction get action => _action;
+  ICache _cache = .empty();
+  ICache get cache => _cache;
 
   void _attach(StateController controller) {
     _action = .attached(controller);
+    _cache = .uiCache(controller);
+    _isAttached = true;
     _con.add(const Attached());
   }
 
   Future<void> dispose() async {
+    _isAttached = false;
     _con.add(const Detached());
   }
 }

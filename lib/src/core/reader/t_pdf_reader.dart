@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:t_pdf_reader/src/core/reader/ui_controller/action/i_action.dart';
+import 'package:t_pdf_reader/src/core/reader/ui_controller/cache/i_cache.dart';
 
 import 'package:than_pdf_engine/core/high_level_api/multi_worker/pdf_multi_worker.dart';
 import 'package:than_pdf_engine/core/high_level_api/multi_worker/pdf_source.dart';

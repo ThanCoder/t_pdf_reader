@@ -4,40 +4,39 @@ A customizable PDF reader widget for Flutter, designed for smooth document viewi
 
 ## Features
 
-* 📄 PDF document rendering
-* 🔍 Zoom in / zoom out
-* 🎯 Fit-to-view zoom
-* 📖 Jump to a specific page
-* 🖱️ Mouse wheel and pointer scrolling
-* 👆 Touch scrolling and pinch-to-zoom
-* 🖥️ Desktop-friendly interaction
-* 📱 Mobile gesture support
-* 🎨 Custom footer widgets
-* 📜 Fully customizable scrollbar
-* 🌙 Custom dark-mode support
-* 🖼️ Image cache state listeners
-* 🔄 Reactive controller streams
-* ⚡ Programmatic reader actions
-* 🧩 Extensible reader UI
-* 🧵 Single-thread and multi-thread page image processing
-* ⚡ Independent low- and high-quality image processing
-
-
+- 📄 PDF document rendering
+- 🔍 Zoom in / zoom out
+- 🎯 Fit-to-view zoom
+- 📖 Jump to a specific page
+- 🖱️ Mouse wheel and pointer scrolling
+- 👆 Touch scrolling and pinch-to-zoom
+- 🖥️ Desktop-friendly interaction
+- 📱 Mobile gesture support
+- 🎨 Custom footer widgets
+- 📜 Fully customizable scrollbar
+- 🌙 Custom dark-mode support
+- 🖼️ Image cache state listeners
+- 🔄 Reactive controller streams
+- ⚡ Programmatic reader actions
+- 🧩 Extensible reader UI
+- 🧵 Single-thread and multi-thread page image processing
+- ⚡ Independent low- and high-quality image processing
 
 ---
 
 ## Short
-* [Basic Usage](#basic-usage)
-* [Single-thread and multi-thread](#page-image-worker-types)
-* [Built In Scrollbar Styles](#built-in-scrollbar-styles)
-* [Controller](#controller)
-* [Custom Footer](#custom-footer)
-* [Dark Mode](#dark-mode)
-* [Reader Actions](#reader-actions)
-* [Reader State](#reader-state)
-* [Reader Streams](#reader-streams)
-* [Complete Example](#complete-example)
-* [License](#license)
+
+- [Basic Usage](#basic-usage)
+- [Single-thread and multi-thread](#page-image-worker-types)
+- [Built In Scrollbar Styles](#built-in-scrollbar-styles)
+- [Controller](#controller)
+- [Custom Footer](#custom-footer)
+- [Dark Mode](#dark-mode)
+- [Reader Actions](#reader-actions)
+- [Reader State](#reader-state)
+- [Reader Streams](#reader-streams)
+- [Complete Example](#complete-example)
+- [License](#license)
 
 ---
 
@@ -97,6 +96,7 @@ class _MyReaderState extends State<MyReader> {
 ```
 
 ---
+
 ### Page Image Worker Types
 
 `t_pdf_reader` supports two page image worker modes:
@@ -114,6 +114,7 @@ This allows low-quality and high-quality image processing to run independently. 
 This can improve responsiveness when loading page images, especially when both low- and high-quality images are requested at the same time.
 
 ### Example
+
 ```dart
 late final TPdfController controller;
 
@@ -137,13 +138,13 @@ final controller = TPdfController();
 
 The controller can be used to:
 
-* Control zoom
-* Navigate between pages
-* Listen for reader events
-* Access the current reader state
-* Customize reader widgets
-* Control scrollbar visibility
-* Monitor image cache state
+- Control zoom
+- Navigate between pages
+- Listen for reader events
+- Access the current reader state
+- Customize reader widgets
+- Control scrollbar visibility
+- Monitor image cache state
 
 ---
 
@@ -306,7 +307,7 @@ The scrollbar builder receives the current page, allowing the scrollbar to also 
 
 # Custom Scrollbar UI
 
-* [Features](#features)
+- [Features](#features)
 
 You can create any Flutter widget for the scrollbar.
 
@@ -345,12 +346,12 @@ scrollbarBuilder: (context, page) {
 
 This makes it possible to build:
 
-* Minimal scrollbars
-* Rounded scrollbars
-* Neon scrollbars
-* Glass-style scrollbars
-* Page indicator scrollbars
-* Custom branded scrollbars
+- Minimal scrollbars
+- Rounded scrollbars
+- Neon scrollbars
+- Glass-style scrollbars
+- Page indicator scrollbars
+- Custom branded scrollbars
 
 ---
 
@@ -446,9 +447,9 @@ PdfZoomListener(
 
 This provides:
 
-* Zoom out button
-* Zoom in button
-* Current zoom display/listening
+- Zoom out button
+- Zoom in button
+- Current zoom display/listening
 
 ---
 
@@ -468,7 +469,7 @@ This can be used to monitor PDF page image caching and provide cache-related UI.
 
 # Dark Mode
 
-* [Features](#features)
+- [Features](#features)
 
 The reader can be combined with Flutter's `ColorFiltered` widget to create a custom dark reading mode.
 
@@ -512,7 +513,7 @@ IconButton(
 
 # Complete Example
 
-* [Features](#features)
+- [Features](#features)
 
 The following example demonstrates a custom reader toolbar, page navigation, zoom controls, dark mode, scrollbar customization, and cache monitoring.
 
@@ -680,7 +681,7 @@ class _MyReaderState extends State<MyReader> {
 
 # Architecture
 
-* [Features](#features)
+- [Features](#features)
 
 The reader is designed around a controller-driven architecture.
 
@@ -707,21 +708,21 @@ This keeps the PDF rendering engine and reader state separate from application-s
 
 # Customization
 
-* [Features](#features)
+- [Features](#features)
 
 The reader is intentionally designed to be customizable.
 
 You can build your own:
 
-* Header
-* Footer
-* Toolbar
-* Scrollbar
-* Page indicator
-* Zoom controls
-* Dark-mode controls
-* Reader overlays
-* Page navigation UI
+- Header
+- Footer
+- Toolbar
+- Scrollbar
+- Page indicator
+- Zoom controls
+- Dark-mode controls
+- Reader overlays
+- Page navigation UI
 
 The default reader UI can be used as-is, or replaced with application-specific widgets.
 

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:t_pdf_reader_example/my_reader.dart';
@@ -34,9 +35,11 @@ class _MyAppState extends State<MyApp> {
   bool dropEnable = true;
 
   final dir = Directory(
-    Platform.isAndroid ? 'storage/emulated/0' : '/home/thancoder/Documents/PDF',
+    Platform.isAndroid
+        ? 'storage/emulated/0/Download/Telegram'
+        : '/home/thancoder/Documents/PDF',
   );
-  List<String> files = [];
+  List<File> files = [];
   @override
   void initState() {
     super.initState();
@@ -45,11 +48,13 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _fetch() async {
     try {
+      files.clear();
       if (dir.existsSync()) {
         for (var f in dir.listSync()) {
           if (!f.path.endsWith('.pdf')) continue;
-          files.add(f.path);
+          files.add(f.file);
         }
+        files.sort((a, b) => b.size.compareTo(a.size));
         setState(() {});
       }
     } catch (e) {
@@ -60,7 +65,11 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          IconButton(onPressed: _fetch, icon: Icon(Icons.refresh_outlined)),
+        ],
+      ),
       body: DropTarget(
         enable: dropEnable,
         onDragDone: (details) async {
@@ -97,36 +106,26 @@ class _MyAppState extends State<MyApp> {
   }
 
   Widget get bodyWidget {
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // SizedBox(height: 120),
-          ListTile(
-            title: Text('Thumbnail Gen'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ThumbPage(dir: dir)),
-              );
-            },
-          ),
-          ...files.map((e) => routeWidget(e)),
-        ],
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: ListView.separated(
+        itemBuilder: (context, index) => routeWidget(files[index]),
+        separatorBuilder: (context, index) => SizedBox(height: 10),
+        itemCount: files.length,
       ),
     );
   }
 
-  Widget routeWidget(String path) {
-    final name = path.split('/').last;
+  Widget routeWidget(File f) {
     return ListTile(
       tileColor: Theme.of(context).colorScheme.primaryContainer,
       shape: RoundedRectangleBorder(borderRadius: .circular(12)),
-      title: Text(name),
+      title: Text(f.name),
+      subtitle: Text('Size: ${f.toFileSizeLabel()}'),
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => MyReader(path: path)),
+          MaterialPageRoute(builder: (context) => MyReader(path: f.path)),
         );
       },
     );

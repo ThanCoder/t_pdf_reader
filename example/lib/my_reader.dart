@@ -135,12 +135,15 @@ class _MyReaderState extends State<MyReader> {
       builder: (context) {
         final col = Theme.of(context).colorScheme;
         return Container(
-          color: col.surfaceContainer,
+          color: col.surfaceContainerLow,
           child: SingleChildScrollView(
             scrollDirection: .horizontal,
             child: StreamBuilder(
               stream: controller.event.attached,
               builder: (context, asyncSnapshot) {
+                if (!controller.isAttached) {
+                  return Text('Not Attached');
+                }
                 return Row(
                   spacing: 8,
                   children: [
@@ -161,7 +164,8 @@ class _MyReaderState extends State<MyReader> {
                       ),
                     ),
                     // PdfScrollbarToggler(controller: controller),
-                    // PdfCacheImageListener(controller: controller),
+                    PdfLowCacheImageListener(controller: controller),
+                    PdfHighCacheImageListener(controller: controller),
 
                     // PdfRenderImageTypeView(controller: controller),
                     // PdfPreloadPageView(controller: controller),
