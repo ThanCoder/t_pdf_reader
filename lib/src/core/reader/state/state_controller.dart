@@ -1,13 +1,12 @@
 part of '../t_pdf_reader.dart';
 
-class StateController {
+class StateController extends IStateController {
   new({required this.controller, required this._imageWorker}) {
     _onEvent();
   }
+
   final TPdfController controller;
   final IPdfImageWorker _imageWorker;
-
-  final _scrollController = ScrollController();
 
   final PdfReaderState state = .new();
   final _con = StreamController<PdfControllerEvent>.broadcast();
@@ -15,6 +14,8 @@ class StateController {
   final lowImageCache = PdfPageCache();
   final highImageCache = PdfPageCache();
   StreamSubscription? _eventSub;
+  StreamSubscription? _uiEventSub;
+  late final AnimationController _scrollAnimationController;
 
   void addEvent(PdfControllerEvent ev) {
     _con.add(ev);
@@ -34,79 +35,385 @@ class StateController {
       return;
     }
 
-    state.originalPages = res.pages!;
-    state.pages = state.originalPages;
+    state.pageState.pageSizes = res.pages!;
     state.isLoading = false;
+    state.totalPage = res.pages!.length;
+
     _con.add(.stateLoaded());
     _con.add(.initalized());
-    _updatePageSizes();
-  }
-
-  Future<void> dispose() async {
-    // controller.
-    _scrollController.dispose();
-    _imageWorker.close();
-    lowImageCache.clearAll();
-    highImageCache.clearAll();
+    _con.add(PageChanged(state.currentPage));
+    _buildUIPages();
   }
 
   void _onEvent() async {
     _eventSub?.cancel();
     _eventSub = events.listen((e) {
       if (e.isScreenSizeChanged) {
-        // _updatePageSizes();
+        _buildUIPages();
         return;
+      }
+    });
+    // ui controlle event
+    _uiEventSub?.cancel();
+    _uiEventSub = controller.event.listen((e) {
+      switch (e) {
+        case SetPdfScrollbarConfig(config: final val):
+          state.scrollbarConfig = val;
+          addEvent(PdfScrollbarConfigChanged());
+          break;
+        case ZoomIn(step: final val):
+          zoomIn(step: val);
+          break;
+        case ZoomOut(step: final val):
+          zoomOut(step: val);
+          break;
+        case SetZoom(zoom: final val):
+          setZoom(val);
+          break;
+        case JumpPage(page: final val):
+          jumpPage(val - 1);
+          break;
+        case SetOffset(dx: final dx):
+          setOffsetX(dx);
+          break;
+        case SetPagePosition(position: final val):
+          setPagePosition(val);
+          break;
+        case FitZoom():
+          fitZoom();
+          break;
+        default:
+          break;
       }
     });
   }
 
-  void zoomIn({double step = 0.1}) {
-    state.zoom = state.zoom + step;
+  Future<void> dispose() async {
+    // controller.
+    _scrollAnimationController.dispose();
+    _imageWorker.close();
+    _eventSub?.cancel();
+    _uiEventSub?.cancel();
+    lowImageCache.clearAll();
+    highImageCache.clearAll();
+  }
 
-    state.pages = state.originalPages.map((page) {
-      return page.copyWith(
-        width: page.width * state.zoom,
-        height: page.height * state.zoom,
-      );
-    }).toList();
-    addEvent(ZoomChanged(state.zoom));
-    addEvent(.pageSizeChanged());
+  void zoomIn({double step = 0.1}) {
+    final val = state.zoom + step;
+    setZoom(val.clamp(state.minZoom, state.maxZoom));
   }
 
   void zoomOut({double step = 0.1}) {
-    state.zoom = state.zoom - step;
+    final val = state.zoom - step;
+    setZoom(val);
+  }
 
-    state.pages = state.originalPages.map((page) {
-      return page.copyWith(
-        width: page.width * state.zoom,
-        height: page.height * state.zoom,
-      );
-    }).toList();
+  void setOffsetX(double dx) {
+    state.pageState.xPosition += dx;
+    addEvent(.pageSizeChanged());
+  }
+
+  void jumpPage(int pageIndex) {
+    final pages = state.pageState.allPages;
+
+    if (pages.isEmpty) return;
+
+    final index = pages.indexWhere((page) => page.index == pageIndex);
+
+    if (index == -1) return;
+
+    final page = pages[index];
+
+    final maxScroll =
+        pages.last.offsetY + pages.last.height - state.screenHeight;
+
+    state.pageState.scrollOffset = page.offsetY.clamp(
+      0.0,
+      maxScroll > 0 ? maxScroll : 0.0,
+    );
+
+    _updateVisiblePages();
+  }
+
+  void setPagePosition(PagePosition position) {
+    state.zoom = position.zoom.clamp(state.minZoom, state.maxZoom);
+
+    state.pageState.xPosition = position.offsetX;
+
+    _buildUIPages();
+
+    final pages = state.pageState.allPages;
+
+    final maxScroll = pages.isEmpty
+        ? 0.0
+        : pages.last.offsetY + pages.last.height - state.screenHeight;
+
+    state.pageState.scrollOffset = position.offsetY.clamp(
+      0.0,
+      maxScroll > 0 ? maxScroll : 0.0,
+    );
+
+    _updateVisiblePages();
+
     addEvent(ZoomChanged(state.zoom));
     addEvent(.pageSizeChanged());
   }
 
-  void _updatePageSizes() {
-    if (state.originalPages.isEmpty) return;
+  void fitZoom() {
+    if (state.pageState.pageSizes.isEmpty) return;
 
-    final screenWidth = state.screenWidth;
+    setZoom(1.0);
 
-    final scale = screenWidth / state.originalPages.first.width;
-
-    final finalScale = scale * state.zoom;
-
-    state.pages = state.originalPages.map((page) {
-      return page.copyWith(
-        width: page.width * finalScale,
-        height: page.height * finalScale,
-      );
-    }).toList();
+    state.pageState.xPosition = 0;
 
     addEvent(.pageSizeChanged());
   }
 
-  final _imageQueue = PdfImageQueue(maxConcurrent: 1);
+  void setZoom(double zoom) {
+    final newZoom = zoom.clamp(state.minZoom, state.maxZoom);
 
+    if (state.zoom == newZoom) return;
+
+    final pages = state.pageState.allPages;
+
+    if (pages.isEmpty) {
+      state.zoom = newZoom;
+      _buildUIPages();
+      return;
+    }
+
+    // 1. Old viewport center
+    final oldCenter = state.pageState.scrollOffset + state.screenHeight / 2;
+
+    // 2. Find page at center
+    final anchorPage = PageLogic.getPageAtPosition(
+      pages: pages,
+      position: oldCenter,
+    );
+
+    // 3. Save relative position inside page
+    final relativeY = anchorPage == null
+        ? 0.0
+        : (oldCenter - anchorPage.offsetY) / anchorPage.height;
+
+    // 4. Rebuild with new zoom
+    state.zoom = newZoom;
+
+    addEvent(ZoomChanged(state.zoom));
+
+    _buildUIPages();
+
+    // 5. Restore the same relative position
+    if (anchorPage != null) {
+      final newPage = state.pageState.allPages.firstWhere(
+        (page) => page.index == anchorPage.index,
+      );
+
+      final newCenter = newPage.offsetY + newPage.height * relativeY;
+
+      state.pageState.scrollOffset = newCenter - state.screenHeight / 2;
+    }
+
+    // 6. Clamp offset
+    final newPages = state.pageState.allPages;
+
+    final maxScroll = newPages.isEmpty
+        ? 0.0
+        : newPages.last.offsetY + newPages.last.height - state.screenHeight;
+
+    state.pageState.scrollOffset = state.pageState.scrollOffset.clamp(
+      0.0,
+      maxScroll > 0 ? maxScroll : 0.0,
+    );
+
+    _updateVisiblePages();
+
+    addEvent(.pageSizeChanged());
+  }
+
+  /// build visiable pages
+  void _updateVisiblePages() {
+    final oldCount = state.pageState.visiablePages.length;
+
+    state.pageState.visiablePages = PageLogic.getVisiblePages(
+      pages: state.pageState.allPages,
+      scrollOffset: state.pageState.scrollOffset,
+      viewportHeight: state.screenHeight,
+      preloadCount: state.showVisiblePagesPreloadCount,
+    );
+    if (state.pageState.visiablePages.length != oldCount) {
+      addEvent(VisiablePagePreloadCountChanged());
+    }
+    // final center = state.pageState.scrollOffset + state.screenHeight / 2;
+
+    final currentIndex = PageLogic.getCurrentPage(
+      pages: state.pageState.allPages,
+      scrollOffset: state.pageState.scrollOffset,
+      viewportHeight: state.screenHeight,
+    );
+    if (currentIndex != null && state.currentPageIndex != currentIndex) {
+      state.currentPageIndex = currentIndex;
+      addEvent(PageChanged(state.currentPage));
+    }
+    addEvent(.visiablePageChanged());
+  }
+
+  /// scroll by mouse
+  void scrollBy(double dy) {
+    final oldOffset = state.pageState.scrollOffset;
+
+    final maxScroll = state.pageState.allPages.isEmpty
+        ? 0.0
+        : state.pageState.allPages.last.offsetY +
+              state.pageState.allPages.last.height -
+              state.screenHeight;
+
+    final newOffset = oldOffset + dy;
+
+    state.pageState.scrollOffset = newOffset.clamp(
+      0.0,
+      maxScroll > 0 ? maxScroll : 0.0,
+    );
+
+    // print('DY: $dy');
+    // print('Old Offset: $oldOffset');
+    // print('New Offset: ${state.pageState.scrollOffset}');
+
+    _updateVisiblePages();
+    addEvent(.pageScrollChanged());
+  }
+
+  /// build layout
+  void _buildUIPages() {
+    if (state.pageState.pageSizes.isEmpty) return;
+
+    final pageSizes = state.pageState.pageSizes;
+
+    final fitScale = PageLogic.calculateScale(
+      pageWidth: pageSizes.first.width,
+      maxWidth: state.screenWidth,
+    );
+
+    final scale = fitScale * state.zoom;
+
+    state.pageState.allPages = PageLogic.buildUiPages(
+      pageSizes,
+      scale: scale,
+      spacing: 0,
+      screenWidth: state.screenWidth,
+    );
+
+    _updateVisiblePages();
+  }
+
+  /// view update
+  /// mobile screen changed
+  void updateViewport({required double width, required double height}) {
+    // Viewport မပြောင်းခင် အလယ်နေရာကို ရှာမယ်။
+    final oldCenter = state.pageState.scrollOffset + state.screenHeight / 2;
+
+    final oldPage = PageLogic.getPageAtPosition(
+      pages: state.pageState.allPages,
+      position: oldCenter,
+    );
+
+    // Page အတွင်း ဘယ်နေရာရောက်နေသလဲ။
+    final relativeY = oldPage == null
+        ? 0.0
+        : ((oldCenter - oldPage.offsetY) / oldPage.height).clamp(0.0, 1.0);
+
+    // Screen size အသစ်သတ်မှတ်မယ်။
+    state.screenWidth = width;
+    state.screenHeight = height;
+
+    // Page တွေရဲ့ scale နဲ့ position အသစ်ပြန်တွက်မယ်။
+    _buildUIPages();
+
+    // အရင်ဖတ်နေတဲ့ Page ကို အသစ်ထဲမှာ ပြန်ရှာမယ်။
+    if (oldPage != null) {
+      // final newPage = PageLogic.getPageAtPosition(
+      //   pages: state.pageState.allPages,
+      //   position: 0, // ဒီနေရာမှာ မသုံးပါ။
+      // );
+
+      final targetPage = state.pageState.allPages
+          .where((p) => p.index == oldPage.index)
+          .firstOrNull;
+
+      if (targetPage != null) {
+        final newCenter = targetPage.offsetY + targetPage.height * relativeY;
+
+        state.pageState.scrollOffset = newCenter - state.screenHeight / 2;
+      }
+    }
+
+    // Scroll boundary ကို ကန့်သတ်မယ်။
+    final pages = state.pageState.allPages;
+
+    final maxScroll = pages.isEmpty
+        ? 0.0
+        : pages.last.offsetY + pages.last.height - state.screenHeight;
+
+    state.pageState.scrollOffset = state.pageState.scrollOffset.clamp(
+      0.0,
+      maxScroll > 0 ? maxScroll : 0.0,
+    );
+
+    _updateVisiblePages();
+  }
+
+  /// *************Animate*********************
+
+  /// initState ထဲမှာ
+  ///
+  /// SingleTickerProviderStateMixin ကို with လုပ်
+  void initScrollAnimation(TickerProvider vsync) {
+    _scrollAnimationController = AnimationController.unbounded(vsync: vsync);
+
+    _scrollAnimationController.addListener(() {
+      state.pageState.scrollOffset = _scrollAnimationController.value;
+
+      _updateVisiblePages();
+      addEvent(.pageScrollChanged());
+    });
+  }
+
+  void stopScrollAnimation() {
+    _scrollAnimationController.stop();
+  }
+
+  void fling(double velocity) {
+    _scrollAnimationController.stop();
+
+    final pages = state.pageState.allPages;
+
+    if (pages.isEmpty) return;
+
+    // final simulation = FrictionSimulation(
+    //   0.135,
+    //   state.pageState.scrollOffset,
+    //   velocity,
+    // );
+    final maxScroll =
+        (pages.last.offsetY + pages.last.height - state.screenHeight).clamp(
+          0.0,
+          double.infinity,
+        );
+
+    _scrollAnimationController.animateWith(
+      // simulation,
+      BoundedFrictionSimulation(
+        0.135,
+        state.pageState.scrollOffset,
+        velocity,
+        0,
+        maxScroll,
+      ),
+    );
+  }
+
+  /// *************Request Image Queue*********************
+  final _imageQueue = PdfImageQueue(maxConcurrent: 1);
   ImageRequest requestImage(
     PageSize page,
     ImageQuality quality, {

@@ -51,6 +51,11 @@ class _PdfPageItemState extends State<PdfPageItem> {
   double get w => widget.page.width;
   double get h => widget.page.height - 30;
   PageSize get page => widget.page.copyWith(width: w, height: h);
+  PageImage? get lowCache =>
+      widget.controller.lowImageCache.getCacheOrNull(page);
+  void setLowCache(PageImage img) {
+    widget.controller.lowImageCache.add(page, img);
+  }
 
   Future<void> _load() async {
     // Low image
@@ -81,6 +86,15 @@ class _PdfPageItemState extends State<PdfPageItem> {
 
     if (high != null) {
       setState(() => _image = high);
+      final c = lowCache;
+      if (c != null) {
+        if (c.width == high.width && c.height == high.height) return;
+        final bytes = compressImage(high.data);
+        setLowCache(high.copyWith(quality: .low, data: bytes));
+      } else {
+        final bytes = compressImage(high.data);
+        setLowCache(high.copyWith(quality: .low, data: bytes));
+      }
     }
   }
 
@@ -96,14 +110,18 @@ class _PdfPageItemState extends State<PdfPageItem> {
           child: Row(
             mainAxisAlignment: .center,
             children: [
-              Text(
-                'Quality: ${_image?.quality.name}- Page: ${widget.page.pageIndex}',
-                maxLines: 1,
-                overflow: .ellipsis,
-                style: TextStyle(
-                  fontWeight: .bold,
-                  fontSize: 16,
-                  color: Colors.red,
+              Expanded(
+                child: Center(
+                  child: Text(
+                    'Quality: ${_image?.quality.name}- Page: ${widget.page.pageIndex + 1}',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      fontWeight: .bold,
+                      fontSize: 16,
+                      color: Colors.red,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -122,7 +140,7 @@ class _PdfPageItemState extends State<PdfPageItem> {
       height: h,
       child: Image.memory(
         _image!.data,
-        fit: BoxFit.fitHeight,
+        fit: widget.controller.state.pdfRenderPageItemBoxFit,
         gaplessPlayback: true,
         width: w,
         height: h,

@@ -1,34 +1,11 @@
 part of '../t_pdf_reader.dart';
 
-sealed class TPdfControllerEv {
-  const new();
-
-  bool get isAttached => this is Attached;
-  bool get isDetached => this is Detached;
-}
-
-class Attached extends TPdfControllerEv {
-  const new();
-}
-
-class Detached extends TPdfControllerEv {
-  const new();
-}
-
-extension TPdfControllerEvX on Stream<TPdfControllerEv> {
-  Stream<T> whereType<T extends TPdfControllerEv>() =>
-      where((e) => e is T).cast<T>();
-
-  Stream<Attached> get attached => whereType<Attached>();
-  Stream<Detached> get detached => whereType<Detached>();
-}
-
 /// ui controller
 class TPdfController {
-  final _con = StreamController<TPdfControllerEv>.broadcast();
+  final _con = StreamController<TPdfControllerEvent>.broadcast();
 
   /// reader `attach` or `detach`
-  Stream<TPdfControllerEv> get event => _con.stream;
+  Stream<TPdfControllerEvent> get event => _con.stream;
   bool _isAttached = false;
   bool get isAttached => _isAttached;
 
@@ -36,10 +13,16 @@ class TPdfController {
   IAction get action => _action;
   ICache _cache = .empty();
   ICache get cache => _cache;
+  IState _state = .empty();
+  IState get state => _state;
+  IStream _stream = .empty();
+  IStream get stream => _stream;
 
   void _attach(StateController controller) {
-    _action = .attached(controller);
+    _action = .uiAction(_con);
     _cache = .uiCache(controller);
+    _state = .uiState(controller);
+    _stream = .uiStream(controller);
     _isAttached = true;
     _con.add(const Attached());
   }

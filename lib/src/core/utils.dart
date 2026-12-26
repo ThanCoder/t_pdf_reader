@@ -1,4 +1,7 @@
 // ignore_for_file: public_member_api_docs
+import 'dart:typed_data';
+
+import 'package:image/image.dart' as img;
 
 extension SizeLabelIntExt on int {
   String fileSizeLabel({int asFixed = 2}) {
@@ -22,4 +25,14 @@ extension SizeLabelDoubleExt on double {
 
     return res;
   }
+}
+
+Uint8List? compressImage(Uint8List bytes, {int quality = 20}) {
+  final image = img.decodeImage(bytes);
+
+  if (image == null) return null;
+
+  final compressed = img.encodeJpg(image, quality: quality);
+
+  return Uint8List.fromList(compressed);
 }

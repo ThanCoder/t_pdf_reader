@@ -15,7 +15,7 @@ class PdfZoomIn extends StatelessWidget {
         foregroundColor: col.onSurface,
       ),
       onPressed: () {
-        controller.action.zoomIn();
+        controller.action.addEvent(.zoomIn());
       },
       icon: Icon(Icons.zoom_in),
     );

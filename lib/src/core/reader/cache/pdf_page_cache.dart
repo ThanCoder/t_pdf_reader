@@ -79,4 +79,18 @@ class PageImage {
     required this.width,
     required this.height,
   });
+
+  PageImage copyWith({
+    Uint8List? data,
+    ImageQuality? quality,
+    double? width,
+    double? height,
+  }) {
+    return PageImage(
+      data: data ?? this.data,
+      quality: quality ?? this.quality,
+      width: width ?? this.width,
+      height: height ?? this.height,
+    );
+  }
 }

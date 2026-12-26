@@ -16,7 +16,7 @@ class PdfZoomOut extends StatelessWidget {
         foregroundColor: col.onSurface,
       ),
       onPressed: () {
-        controller.action.zoomOut();
+        controller.action.addEvent(.zoomOut());
       },
       icon: Icon(Icons.zoom_out),
     );
