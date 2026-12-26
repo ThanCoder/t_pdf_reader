@@ -86,9 +86,9 @@ class _MyReaderState extends State<MyReader> {
   bool darkMode = false;
   bool _isLandscaped = false;
 
-  void jumpPage() {
-    PdfPageJumpDialog.show(context, controller);
-  }
+  // void jumpPage() {
+  //   PdfPageJumpDialog.show(context, controller);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -142,10 +142,7 @@ class _MyReaderState extends State<MyReader> {
                   spacing: 8,
                   children: [
                     _landscapedToggler(),
-                    PdfPageListener(
-                      controller: controller,
-                      onClicked: jumpPage,
-                    ),
+                    PdfPageListener(controller: controller),
                     PdfZoomOut(controller: controller),
                     PdfZoomIn(controller: controller),
                     // PdfZoomListener(controller: controller),

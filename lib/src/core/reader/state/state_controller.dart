@@ -94,8 +94,7 @@ class StateController extends IStateController {
     _imageWorker.close();
     _eventSub?.cancel();
     _uiEventSub?.cancel();
-    lowImageCache.clearAll();
-    highImageCache.clearAll();
+    clearDocumentResources();
   }
 
   void zoomIn({double step = 0.1}) {
@@ -410,6 +409,28 @@ class StateController extends IStateController {
         maxScroll,
       ),
     );
+  }
+
+  void clearDocumentResources() {
+    // 2. Clear custom image cache
+    lowImageCache.clearAll();
+    highImageCache.clearAll();
+
+    // 3. Clear page data
+    state.pageState.visiablePages.clear();
+    state.pageState.allPages.clear();
+    state.pageState.pageSizes.clear();
+
+    // 4. Reset offsets
+    state.pageState.scrollOffset = 0;
+    state.pageState.xPosition = 0;
+
+    // 5. Clear Flutter image cache
+    final cache = PaintingBinding.instance.imageCache;
+    cache.clear();
+    cache.clearLiveImages();
+
+    addEvent(.visiablePageChanged());
   }
 
   /// *************Request Image Queue*********************

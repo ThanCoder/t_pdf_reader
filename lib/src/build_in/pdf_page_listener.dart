@@ -19,7 +19,13 @@ class PdfPageListener extends StatelessWidget {
             backgroundColor: col.surfaceContainerHigh,
             foregroundColor: col.onSurface,
           ),
-          onPressed: onClicked,
+          onPressed: () {
+            if (onClicked == null) {
+              PdfPageJumpDialog.show(context, controller);
+              return;
+            }
+            onClicked?.call();
+          },
           child: Text(
             '${controller.state.currentPage}/${controller.state.totalPage}',
             style: TextStyle(color: col.onSurface, fontWeight: .w600),
