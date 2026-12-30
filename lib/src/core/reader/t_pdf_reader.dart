@@ -6,10 +6,9 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:t_pdf_reader/src/core/reader/scrollbar/pdf_scrollbar_config.dart';
+import 'package:t_pdf_reader/src/core/reader/ui_builder/tpdf_ui_builder.dart';
 import 'package:t_pdf_reader/src/core/utils.dart';
-import 'package:than_pdf_engine/core/high_level_api/multi_worker/pdf_multi_worker.dart';
-import 'package:than_pdf_engine/core/high_level_api/multi_worker/pdf_source.dart';
-import 'package:than_pdf_engine/core/models/page_size.dart';
+import 'package:t_pdf_reader/t_pdf_reader.dart';
 
 import 'package:t_pdf_reader/src/core/reader/state/page_logic.dart';
 import 'package:t_pdf_reader/src/core/reader/ui_controller/action/i_action.dart';
@@ -23,16 +22,23 @@ import 'ui_controller/stream/i_stream.dart';
 
 part 'pdf_item/pdf_page_item.dart';
 part 'state/pdf_controller_event.dart';
+part 'state/pdf_controller_events.dart';
 part 'state/pdf_reader_state.dart';
-part 'state/logic/i_state_controller.dart';
 part 'state/state_controller.dart';
-part 'ui_controller/t_pdf_controller.dart';
-part 'ui_controller/t_pdf_controller_event.dart';
+part 'ui_controller/controller/i_ui_controller.dart';
+part 'ui_controller/controller/t_pdf_controller.dart';
+part 'ui_controller/controller/t_pdf_controller_event.dart';
 part 'worker/pdf_image_worker.dart';
 
 /// pdf reader
 class TPdfReader extends StatefulWidget {
-  const new({super.key, required this.controller, required this.source});
+  /// pdf reader
+  const new({
+    super.key,
+    required this.controller,
+    required this.source,
+    required this.uiBuilder,
+  });
 
   /// ui controller
   final TPdfController controller;
@@ -42,9 +48,19 @@ class TPdfReader extends StatefulWidget {
   /// not working `network`
   final PdfSource source;
 
+  /// pdf ui builder
+  final TPdfUiBuilder uiBuilder;
+
   /// local file
-  factory TPdfReader.file(File file, {required TPdfController controller}) =>
-      TPdfReader(controller: controller, source: .file(file));
+  factory TPdfReader.file(
+    File file, {
+    required TPdfController controller,
+    TPdfUiBuilder? uiBuilder,
+  }) => TPdfReader(
+    controller: controller,
+    source: .file(file),
+    uiBuilder: uiBuilder ?? .empty(),
+  );
 
   // factory TPdfReader.network(
   //   String url, {
@@ -57,12 +73,13 @@ class TPdfReader extends StatefulWidget {
 
 class _TPdfReaderState extends State<TPdfReader>
     with SingleTickerProviderStateMixin {
+  late final controller = widget.controller;
   late final stateController = StateController(
-    controller: widget.controller,
+    controller: controller,
     imageWorker: .single(),
   );
   PdfReaderState get state => stateController.state;
-
+  final _keyboardFocusNode = FocusNode();
   StreamSubscription? _subPageSizeChanged;
 
   @override
@@ -98,17 +115,20 @@ class _TPdfReaderState extends State<TPdfReader>
 
   @override
   void dispose() {
-    print('scrollOffset: ${stateController.state.pageState.scrollOffset}');
-    print('xPosition: ${stateController.state.pageState.xPosition}');
-    print('zoom: ${stateController.state.zoom}');
+    // print('scrollOffset: ${stateController.state.pageState.scrollOffset}');
+    // print('xPosition: ${stateController.state.pageState.xPosition}');
+    // print('zoom: ${stateController.state.zoom}');
     stateController.dispose();
     _subPageSizeChanged?.cancel();
+    _keyboardFocusNode.dispose();
     super.dispose();
   }
 
   Future<void> _init() async {
     await stateController._init(widget.source);
   }
+
+  TPdfUiBuilder get uiBuilder => widget.uiBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +147,10 @@ class _TPdfReaderState extends State<TPdfReader>
       return Center(child: CircularProgressIndicator.adaptive());
     }
     if (state.isError) {
+      final errorBuilder = uiBuilder.widgetBuilder.errorBuilder;
+      if (errorBuilder != null) {
+        return errorBuilder(context, state.err);
+      }
       return Center(
         child: Text(
           state.err,
@@ -134,10 +158,62 @@ class _TPdfReaderState extends State<TPdfReader>
         ),
       );
     }
-    return _listener();
+    return _keyboardListener;
   }
 
-  Widget _listener() {
+  Widget get _keyboardListener {
+    return Focus(
+      focusNode: _keyboardFocusNode,
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        // before config
+        final before = uiBuilder.eventBuilder.onKeyEventBeforeConfig;
+        if (before != null) {
+          final result = before(node, event);
+
+          if (result == KeyEventResult.handled) {
+            return result;
+          }
+        }
+        // Default config
+        if (event is KeyDownEvent) {
+          switch (event.logicalKey) {
+            case LogicalKeyboardKey.arrowDown:
+              stateController.scrollDown();
+              return KeyEventResult.handled;
+
+            case LogicalKeyboardKey.arrowUp:
+              stateController.scrollUp();
+              return KeyEventResult.handled;
+
+            case LogicalKeyboardKey.pageDown:
+              stateController.pageDown();
+              return KeyEventResult.handled;
+            case LogicalKeyboardKey.arrowRight:
+              stateController.pageDown();
+              return KeyEventResult.handled;
+
+            case LogicalKeyboardKey.pageUp:
+              stateController.pageUp();
+              return KeyEventResult.handled;
+            case LogicalKeyboardKey.arrowLeft:
+              stateController.pageUp();
+              return KeyEventResult.handled;
+          }
+        }
+        // after config
+        final afterCof = uiBuilder.eventBuilder.onKeyEventAfterConfig;
+        if (afterCof != null) {
+          return afterCof(node, event);
+        }
+        return .ignored;
+      },
+
+      child: _listener,
+    );
+  }
+
+  Widget get _listener {
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerSignal: (event) {
@@ -158,14 +234,14 @@ class _TPdfReaderState extends State<TPdfReader>
           stateController.scrollBy(dy);
         }
       },
-      child: _mobileControls(),
+      child: _mobileControls,
     );
   }
 
   double _initialZoom = 1.0;
   bool _isPinching = false;
 
-  GestureDetector _mobileControls() {
+  GestureDetector get _mobileControls {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
 
@@ -221,6 +297,9 @@ class _TPdfReaderState extends State<TPdfReader>
   }
 
   Widget _listWidget() {
+    final pdfViewerBackgroundWidget =
+        uiBuilder.widgetBuilder.pdfViewerBackgroundWidget;
+
     return StreamBuilder(
       stream: stateController.events.where(
         (e) => e.isVisiablePageChanged || e.isPdfScrollbarConfigChanged,
@@ -234,7 +313,10 @@ class _TPdfReaderState extends State<TPdfReader>
 
         return Stack(
           children: [
-            Container(color: Colors.grey),
+            if (pdfViewerBackgroundWidget != null)
+              pdfViewerBackgroundWidget(context)
+            else
+              Container(color: Colors.grey),
 
             for (final page in state.pageState.visiablePages)
               Positioned(
@@ -256,6 +338,7 @@ class _TPdfReaderState extends State<TPdfReader>
                 bottom: stateController.state.scrollbarConfig.bottom,
                 left: stateController.state.scrollbarConfig.left,
                 child: PdfScrollbar(
+                  uiBuilder: uiBuilder,
                   controller: stateController,
                   contentHeight: contentHeight,
                   onScroll: stateController.scrollBy,

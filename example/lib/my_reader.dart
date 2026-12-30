@@ -20,7 +20,6 @@ class _MyReaderState extends State<MyReader> {
   @override
   void initState() {
     /*
-
     final st = Stopwatch();
     st.start();
     controller = TPdfController(
@@ -106,8 +105,14 @@ class _MyReaderState extends State<MyReader> {
                   darkMode ? .difference : .dstIn,
                 ),
                 child: TPdfReader.file(
-                  File(widget.path),
+                  File('widget.path'),
                   controller: controller,
+                  uiBuilder: .new(
+                    widgetBuilder: .new(
+                      errorBuilder: (context, errorMessage) =>
+                          Center(child: Text('ငါက error: $errorMessage')),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -157,13 +162,13 @@ class _MyReaderState extends State<MyReader> {
                             : Icons.light_mode_outlined,
                       ),
                     ),
-                    // PdfScrollbarToggler(controller: controller),
+                    PdfScrollbarToggler(controller: controller),
                     PdfLowCacheImageListener(controller: controller),
                     PdfHighCacheImageListener(controller: controller),
 
                     // PdfRenderImageTypeView(controller: controller),
+                    PdfVisiableCachedPageView(controller: controller),
                     PdfPreloadPageView(controller: controller),
-                    // PdfVisiableCachedPageView(controller: controller),
                     // PdfThreadLabelView(controller: controller),
                   ],
                 );

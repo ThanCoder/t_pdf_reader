@@ -2,9 +2,13 @@ part of '../t_pdf_reader.dart';
 
 /// state events
 sealed class PdfControllerEvent {
+  /// new
   const new();
 
+  /// scroll drag start
   bool get hasScrollbarDragStart => this is ScrollbarDragStart;
+
+  /// scroll drag end
   bool get hasScrollbarDragEnd => this is ScrollbarDragEnd;
 
   /// reader loaded successfully
@@ -21,10 +25,20 @@ sealed class PdfControllerEvent {
 
   /// mobile,desktop screen changed
   bool get isScreenSizeChanged => this is ScreenSizeChanged;
+
+  /// page size changed
   bool get isPageSizeChanged => this is PageSizeChanged;
+
+  /// zoom changed or zoomIn,zoomOut,setZoom
   bool get isZoomChanged => this is ZoomChanged;
+
+  /// rebuild page
   bool get isVisiablePageChanged => this is VisiablePageChanged;
+
+  /// page scroll changed
   bool get isPageScrollChanged => this is PageScrollChanged;
+
+  /// pdf scrollbar config
   bool get isPdfScrollbarConfigChanged => this is PdfScrollbarConfigChanged;
 
   factory PdfControllerEvent.loading() => const Loading();
@@ -42,17 +56,35 @@ sealed class PdfControllerEvent {
   factory PdfControllerEvent.pageScrollChanged() => const PageScrollChanged();
 }
 
+/// event x
 extension PdfControllerEventX on Stream<PdfControllerEvent> {
+  /// reader loaded
   Stream<Initalized> get initalized => whereType<Initalized>();
+
+  /// reader state loaded
   Stream<StateLoaded> get stateLoaded => whereType<StateLoaded>();
+
+  /// reader load pdf error
   Stream<Error> get error => whereType<Error>();
+
+  /// reader pdf loading
   Stream<Loading> get loading => whereType<Loading>();
+
+  /// page size changed
   Stream<PageSizeChanged> get pageSizeChanged => whereType<PageSizeChanged>();
+
+  /// reader zoom changed
   Stream<ZoomChanged> get zoomChanged => whereType<ZoomChanged>();
+
+  /// rebuild page layout
   Stream<VisiablePageChanged> get visiablePageChanged =>
       whereType<VisiablePageChanged>();
+
+  /// page scroll changed
   Stream<PageScrollChanged> get pageScrollChanged =>
       whereType<PageScrollChanged>();
+
+  /// scrollbar config changed
   Stream<PdfScrollbarConfigChanged> get pdfScrollbarConfigChanged =>
       whereType<PdfScrollbarConfigChanged>();
 
@@ -60,65 +92,7 @@ extension PdfControllerEventX on Stream<PdfControllerEvent> {
   Stream<ScreenSizeChanged> get screenSizeChanged =>
       whereType<ScreenSizeChanged>();
 
+  /// event T
   Stream<T> whereType<T extends PdfControllerEvent>() =>
       where((e) => e is T).cast<T>();
-}
-
-class PdfScrollbarConfigChanged extends PdfControllerEvent {
-  const new();
-}
-
-class VisiablePagePreloadCountChanged extends PdfControllerEvent {
-  const new();
-}
-
-class PageChanged extends PdfControllerEvent {
-  final int page;
-  const new(this.page);
-}
-
-class VisiablePageChanged extends PdfControllerEvent {
-  const new();
-}
-
-class PageScrollChanged extends PdfControllerEvent {
-  const new();
-}
-
-class ZoomChanged extends PdfControllerEvent {
-  final double zoom;
-  const new(this.zoom);
-}
-
-class ScreenSizeChanged extends PdfControllerEvent {
-  const new();
-}
-
-class PageSizeChanged extends PdfControllerEvent {
-  const new();
-}
-
-class StateLoaded extends PdfControllerEvent {
-  const new();
-}
-
-class Loading extends PdfControllerEvent {
-  const new();
-}
-
-class Initalized extends PdfControllerEvent {
-  const new();
-}
-
-class Error extends PdfControllerEvent {
-  final String msg;
-  const new(this.msg);
-}
-
-class ScrollbarDragStart extends PdfControllerEvent {
-  const new();
-}
-
-class ScrollbarDragEnd extends PdfControllerEvent {
-  const new();
 }

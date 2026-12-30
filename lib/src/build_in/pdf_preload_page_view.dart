@@ -21,7 +21,7 @@ class _PdfPreloadPageViewState extends State<PdfPreloadPageView> {
   Widget build(BuildContext context) {
     final col = Theme.of(context).colorScheme;
     return StreamBuilder(
-      stream: widget.controller.stream.visiablePageChanged,
+      stream: widget.controller.stream.visiablePagePreloadCountChanged,
       builder: (context, asyncSnapshot) {
         return TextButton(
           style: TextButton.styleFrom(

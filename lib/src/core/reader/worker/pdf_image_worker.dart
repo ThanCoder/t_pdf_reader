@@ -1,22 +1,47 @@
 part of '../t_pdf_reader.dart';
 
+/// worker type
+enum PdfImageWorkerType {
+  /// single thread
+  single,
+
+  /// multi thread
+  multiple,
+}
+
+/// image worker
 abstract class IPdfImageWorker {
+  ///new
   const new();
 
+  /// init pdf source
   Future<PdfImageWorkerResp> init(PdfSource source);
+
+  /// close pdf source
   Future<void> close();
 
+  /// get low image
   Future<Uint8List?> getLowImage(PageSize page);
+
+  /// get high image
   Future<Uint8List?> getHighImage(PageSize page);
 
+  /// get single
   factory IPdfImageWorker.single() => SingleThreadImageWorker();
 }
 
+/// worker resp
 class PdfImageWorkerResp {
+  /// is error
   final bool isError;
+
+  /// error message
   final String? msg;
+
+  /// pdf page sizes
   final List<PageSize>? pages;
 
+  /// new
   const new({required this.isError, this.msg, this.pages});
 
   @override
@@ -24,8 +49,11 @@ class PdfImageWorkerResp {
       '''PdfImageWorkerResp(isError: $isError, msg: $msg, pages: $pages)''';
 }
 
+/// single thread
 class SingleThreadImageWorker extends IPdfImageWorker {
   final _worker = PdfMultiWorker();
+
+  /// new
   new();
   int? _pdfId;
 

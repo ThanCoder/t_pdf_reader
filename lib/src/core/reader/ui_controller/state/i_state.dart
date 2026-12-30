@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:t_pdf_reader/src/core/reader/scrollbar/pdf_scrollbar_config.dart';
 import 'package:t_pdf_reader/t_pdf_reader.dart';
 
+part 'empty_state.dart';
+
+/// interface
 sealed class IState {
   const new();
 
@@ -41,13 +44,23 @@ sealed class IState {
   /// show right scrollbar
   PdfScrollbarConfig get scrollbarConfig;
 
+  /// show cached pages count
+  int get visiableCachedPagesCount;
+
   factory IState.empty() => const EmptyState();
   factory IState.uiState(StateController controller) => UiState(controller);
 }
 
+/// ui state
 class UiState extends IState {
   final StateController _controller;
+
+  /// ui state
   const new(this._controller);
+
+  @override
+  int get visiableCachedPagesCount =>
+      _controller.state.pageState.visiablePages.length;
 
   @override
   int get showVisiblePagesPreloadCount =>
@@ -86,50 +99,4 @@ class UiState extends IState {
 
   @override
   PdfScrollbarConfig get scrollbarConfig => _controller.state.scrollbarConfig;
-}
-
-class EmptyState extends IState {
-  const new();
-  @override
-  int get currentPage => throw UnimplementedError();
-
-  @override
-  double get screenHeight => throw UnimplementedError();
-
-  @override
-  double get screenWidth => throw UnimplementedError();
-
-  @override
-  int get totalPage => throw UnimplementedError();
-
-  @override
-  double get zoom => throw UnimplementedError();
-
-  @override
-  // TODO: implement showVisiblePagesPreloadCount
-  int get showVisiblePagesPreloadCount => throw UnimplementedError();
-
-  @override
-  // TODO: implement error
-  String get error => throw UnimplementedError();
-
-  @override
-  // TODO: implement isError
-  bool get isError => throw UnimplementedError();
-
-  @override
-  // TODO: implement isLoading
-  bool get isLoading => throw UnimplementedError();
-
-  @override
-  // TODO: implement pdfRenderPageItemBoxFit
-  BoxFit get pdfRenderPageItemBoxFit => throw UnimplementedError();
-
-  @override
-  // TODO: implement scrollDragging
-  bool get scrollDragging => throw UnimplementedError();
-
-  @override
-  // TODO: implement scrollbarConfig
-  PdfScrollbarConfig get scrollbarConfig => throw UnimplementedError();
 }

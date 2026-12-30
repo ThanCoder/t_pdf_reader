@@ -1,22 +1,33 @@
 part of '../t_pdf_reader.dart';
 
-class StateController extends IStateController {
+/// core state controller
+class StateController {
+  ///new
   new({required this.controller, required this._imageWorker}) {
     _onEvent();
   }
 
+  /// ui controller
   final TPdfController controller;
   final IPdfImageWorker _imageWorker;
 
+  /// core state
   final PdfReaderState state = .new();
   final _con = StreamController<PdfControllerEvent>.broadcast();
+
+  /// core event
   Stream<PdfControllerEvent> get events => _con.stream;
+
+  /// pdf item low cache
   final lowImageCache = PdfPageCache();
+
+  /// pdf item high cache
   final highImageCache = PdfPageCache();
   StreamSubscription? _eventSub;
   StreamSubscription? _uiEventSub;
   late final AnimationController _scrollAnimationController;
 
+  /// add command
   void addEvent(PdfControllerEvent ev) {
     _con.add(ev);
   }
@@ -57,7 +68,7 @@ class StateController extends IStateController {
     _uiEventSub?.cancel();
     _uiEventSub = controller.event.listen((e) {
       switch (e) {
-        case SetPdfScrollbarConfig(config: final val):
+        case SetScrollbarConfig(config: final val):
           state.scrollbarConfig = val;
           addEvent(PdfScrollbarConfigChanged());
           break;
@@ -73,7 +84,7 @@ class StateController extends IStateController {
         case JumpPage(page: final val):
           jumpPage(val - 1);
           break;
-        case SetOffset(dx: final dx):
+        case SetOffsetX(dx: final dx):
           setOffsetX(dx);
           break;
         case SetPagePosition(position: final val):
@@ -88,6 +99,7 @@ class StateController extends IStateController {
     });
   }
 
+  /// closed -> animation,worker,event,clear resources
   Future<void> dispose() async {
     // controller.
     _scrollAnimationController.dispose();
@@ -97,21 +109,25 @@ class StateController extends IStateController {
     clearDocumentResources();
   }
 
+  /// zoom in
   void zoomIn({double step = 0.1}) {
     final val = state.zoom + step;
     setZoom(val.clamp(state.minZoom, state.maxZoom));
   }
 
+  /// zoom out
   void zoomOut({double step = 0.1}) {
     final val = state.zoom - step;
     setZoom(val);
   }
 
+  /// set offset x
   void setOffsetX(double dx) {
     state.pageState.xPosition += dx;
     addEvent(.pageSizeChanged());
   }
 
+  /// jump page
   void jumpPage(int pageIndex) {
     final pages = state.pageState.allPages;
 
@@ -134,6 +150,7 @@ class StateController extends IStateController {
     _updateVisiblePages();
   }
 
+  /// page pos
   void setPagePosition(PagePosition position) {
     state.zoom = position.zoom.clamp(state.minZoom, state.maxZoom);
 
@@ -158,6 +175,7 @@ class StateController extends IStateController {
     addEvent(.pageSizeChanged());
   }
 
+  /// fit screen width
   void fitZoom() {
     if (state.pageState.pageSizes.isEmpty) return;
 
@@ -168,6 +186,7 @@ class StateController extends IStateController {
     addEvent(.pageSizeChanged());
   }
 
+  /// set zoom
   void setZoom(double zoom) {
     final newZoom = zoom.clamp(state.minZoom, state.maxZoom);
 
@@ -230,6 +249,51 @@ class StateController extends IStateController {
     addEvent(.pageSizeChanged());
   }
 
+  /// scroll by mouse
+  void scrollBy(double dy) {
+    final oldOffset = state.pageState.scrollOffset;
+
+    final maxScroll = state.pageState.allPages.isEmpty
+        ? 0.0
+        : state.pageState.allPages.last.offsetY +
+              state.pageState.allPages.last.height -
+              state.screenHeight;
+
+    final newOffset = oldOffset + dy;
+
+    state.pageState.scrollOffset = newOffset.clamp(
+      0.0,
+      maxScroll > 0 ? maxScroll : 0.0,
+    );
+
+    // print('DY: $dy');
+    // print('Old Offset: $oldOffset');
+    // print('New Offset: ${state.pageState.scrollOffset}');
+
+    _updateVisiblePages();
+    addEvent(.pageScrollChanged());
+  }
+
+  /// page scroll up
+  void scrollUp() {
+    scrollBy(-state.pageScrollStep);
+  }
+
+  /// page scroll down
+  void scrollDown() {
+    scrollBy(state.pageScrollStep);
+  }
+
+  /// page scroll down
+  void pageDown() {
+    scrollBy(state.screenHeight);
+  }
+
+  /// page scroll up
+  void pageUp() {
+    scrollBy(-state.screenHeight);
+  }
+
   /// build visiable pages
   void _updateVisiblePages() {
     final oldCount = state.pageState.visiablePages.length;
@@ -255,31 +319,6 @@ class StateController extends IStateController {
       addEvent(PageChanged(state.currentPage));
     }
     addEvent(.visiablePageChanged());
-  }
-
-  /// scroll by mouse
-  void scrollBy(double dy) {
-    final oldOffset = state.pageState.scrollOffset;
-
-    final maxScroll = state.pageState.allPages.isEmpty
-        ? 0.0
-        : state.pageState.allPages.last.offsetY +
-              state.pageState.allPages.last.height -
-              state.screenHeight;
-
-    final newOffset = oldOffset + dy;
-
-    state.pageState.scrollOffset = newOffset.clamp(
-      0.0,
-      maxScroll > 0 ? maxScroll : 0.0,
-    );
-
-    // print('DY: $dy');
-    // print('Old Offset: $oldOffset');
-    // print('New Offset: ${state.pageState.scrollOffset}');
-
-    _updateVisiblePages();
-    addEvent(.pageScrollChanged());
   }
 
   /// build layout
@@ -377,10 +416,12 @@ class StateController extends IStateController {
     });
   }
 
+  /// stop scroll animation
   void stopScrollAnimation() {
     _scrollAnimationController.stop();
   }
 
+  /// i do't know!
   void fling(double velocity) {
     _scrollAnimationController.stop();
 
@@ -411,6 +452,7 @@ class StateController extends IStateController {
     );
   }
 
+  /// clear resources
   void clearDocumentResources() {
     // 2. Clear custom image cache
     lowImageCache.clearAll();
@@ -435,6 +477,8 @@ class StateController extends IStateController {
 
   /// *************Request Image Queue*********************
   final _imageQueue = PdfImageQueue(maxConcurrent: 1);
+
+  /// req page image item
   ImageRequest requestImage(
     PageSize page,
     ImageQuality quality, {

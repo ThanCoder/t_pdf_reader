@@ -49,8 +49,15 @@ class PdfReaderState {
 
   /// show right scrollbar
   PdfScrollbarConfig scrollbarConfig = .right(5);
+
+  /// page scroll step
+  double pageScrollStep = 60;
+
+  /// render page image
+  PageRenderImageType renderImageType = .jpg;
 }
 
+/// core page state
 class PageState {
   /// y positon
   double scrollOffset = 0;
@@ -70,13 +77,23 @@ class PageState {
 
 /// ui page
 class PagePos {
+  /// pdf page index
   final int index;
+
+  /// W
   final double width;
+
+  /// H
   final double height;
+
+  /// Y
   final double offsetY;
+
+  /// X
   final double offsetX;
 
-  const PagePos({
+  ///new
+  const new({
     required this.index,
     required this.width,
     required this.height,
@@ -84,6 +101,7 @@ class PagePos {
     required this.offsetX,
   });
 
+  ///copy
   PagePos copyWith({
     int? index,
     double? width,
@@ -106,17 +124,26 @@ class PagePos {
   }
 }
 
+/// pdf config page
 class PagePosition {
+  /// offset x
   final double offsetX;
+
+  /// scrollbar y
   final double offsetY;
+
+  /// zoom val
   final double zoom;
 
+  /// new
   const new({required this.offsetX, required this.offsetY, required this.zoom});
 
+  /// to map
   Map<String, dynamic> toJson() {
     return {'offsetX': offsetX, 'offsetY': offsetY, 'zoom': zoom};
   }
 
+  /// from map
   factory PagePosition.fromJson(Map<String, dynamic> json) {
     return PagePosition(
       offsetX: json['offsetX'],
@@ -126,6 +153,7 @@ class PagePosition {
   }
 }
 
+/// PagePosX
 extension PagePosX on PagePos {
   /// to page size
   PageSize get toPageSize =>

@@ -1,6 +1,8 @@
 import 'package:t_pdf_reader/t_pdf_reader.dart';
 
+/// page item logic
 class PageLogic {
+  /// calculateScale
   static double calculateScale({
     required double pageWidth,
     required double maxWidth,
@@ -10,6 +12,7 @@ class PageLogic {
     return maxWidth / pageWidth;
   }
 
+  /// build ui pages
   static List<PagePos> buildUiPages(
     List<PageSize> pageSizes, {
     required double scale,
@@ -37,7 +40,7 @@ class PageLogic {
     }
     return pages;
   }
-
+  /// getVisiblePages
   static List<PagePos> getVisiblePages({
     required List<PagePos> pages,
     required double scrollOffset,
@@ -81,7 +84,7 @@ class PageLogic {
 
     return pages.sublist(startIndex, endIndex + 1);
   }
-
+  /// get current page index
   static int? getCurrentPage({
     required List<PagePos> pages,
     required double scrollOffset,
@@ -112,7 +115,7 @@ class PageLogic {
 
     return null;
   }
-
+  /// get page pos
   static PagePos? getPageAtPosition({
     required List<PagePos> pages,
     required double position,

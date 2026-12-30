@@ -1,15 +1,20 @@
+// ignore_for_file: public_member_api_docs
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:t_pdf_reader/src/core/reader/t_pdf_reader.dart';
+import 'package:t_pdf_reader/src/core/reader/ui_builder/tpdf_ui_builder.dart';
 
 class PdfScrollbar extends StatelessWidget {
-  const PdfScrollbar({
+  const new({
     super.key,
     required this.controller,
     required this.contentHeight,
     required this.onScroll,
+    required this.uiBuilder,
   });
+  final TPdfUiBuilder uiBuilder;
   final StateController controller;
   final double contentHeight;
   final ValueChanged<double> onScroll;
@@ -73,6 +78,7 @@ class PdfScrollbar extends StatelessWidget {
                 onScroll(scrollDelta);
               },
               onVerticalDragStart: (details) {
+                controller.stopScrollAnimation();
                 controller.addEvent(.scrollbarDragStart());
               },
               onVerticalDragEnd: (details) {

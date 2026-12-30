@@ -1,10 +1,20 @@
+/// scrollbar config
 class PdfScrollbarConfig {
+  /// show or hide
   final bool enable;
-  final double? top;
-  final double? right;
-  final double? bottom;
-  final double? left;
 
+  /// position top
+  final double? top;
+
+  /// position right
+  final double? right;
+
+  /// position bottom
+  final double? bottom;
+
+  /// position left
+  final double? left;
+  /// new
   const new({
     required this.enable,
     required this.right,
@@ -24,7 +34,7 @@ class PdfScrollbarConfig {
   /// righ side
   factory PdfScrollbarConfig.right(double rightPosition) =>
       PdfScrollbarConfig(enable: true, right: rightPosition, left: null);
-
+  /// copy
   PdfScrollbarConfig copyWith({
     bool? enable,
     double? top,
