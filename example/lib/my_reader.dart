@@ -105,14 +105,14 @@ class _MyReaderState extends State<MyReader> {
                   darkMode ? .difference : .dstIn,
                 ),
                 child: TPdfReader.file(
-                  File('widget.path'),
+                  File(widget.path),
                   controller: controller,
-                  uiBuilder: .new(
-                    widgetBuilder: .new(
-                      errorBuilder: (context, errorMessage) =>
-                          Center(child: Text('ငါက error: $errorMessage')),
-                    ),
-                  ),
+                  // uiBuilder: .new(
+                  //   widgetBuilder: .new(
+                  //     errorBuilder: (context, errorMessage) =>
+                  //         Center(child: Text('ငါက error: $errorMessage')),
+                  //   ),
+                  // ),
                 ),
               ),
             ),
