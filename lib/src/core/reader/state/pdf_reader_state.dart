@@ -65,6 +65,9 @@ class PageState {
   /// x position
   double xPosition = 0;
 
+  /// pdf item spacing
+  double itemSpacing = 30;
+
   /// all pdf pages
   List<PageSize> pageSizes = [];
 

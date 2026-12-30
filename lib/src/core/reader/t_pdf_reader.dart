@@ -144,6 +144,10 @@ class _TPdfReaderState extends State<TPdfReader>
 
   Widget get _body {
     if (state.isLoading) {
+      final loader = uiBuilder.widgetBuilder.loadingBuilder;
+      if (loader != null) {
+        return loader(context, true, null);
+      }
       return Center(child: CircularProgressIndicator.adaptive());
     }
     if (state.isError) {
@@ -326,6 +330,7 @@ class _TPdfReaderState extends State<TPdfReader>
                 width: page.width,
                 height: page.height,
                 child: PdfPageItem(
+                  uiBuilder: uiBuilder,
                   controller: stateController,
                   page: page.toPageSize,
                 ),

@@ -3,9 +3,15 @@
 part of '../t_pdf_reader.dart';
 
 class PdfPageItem extends StatefulWidget {
-  const new({super.key, required this.controller, required this.page});
+  const new({
+    super.key,
+    required this.controller,
+    required this.page,
+    required this.uiBuilder,
+  });
   final PageSize page;
   final StateController controller;
+  final TPdfUiBuilder uiBuilder;
 
   @override
   State<PdfPageItem> createState() => _PdfPageItemState();
@@ -102,33 +108,21 @@ class _PdfPageItemState extends State<PdfPageItem> {
 
   @override
   Widget build(BuildContext context) {
+    final footer = widget.uiBuilder.widgetBuilder.footerBuilder;
+
     return Column(
       children: [
         Expanded(child: _img),
-        Container(
-          color: Colors.white,
-          width: w,
-          height: 30,
-          child: Row(
-            mainAxisAlignment: .center,
-            children: [
-              Expanded(
-                child: Center(
-                  child: Text(
-                    'Quality: ${_image?.quality.name}- Page: ${widget.page.pageIndex + 1}',
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: TextStyle(
-                      fontWeight: .bold,
-                      fontSize: 16,
-                      color: Colors.red,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        if (footer != null)
+          footer(
+            context,
+            .new(
+              pageIndex: widget.page.pageIndex,
+              quality: _image?.quality,
+              itemSpacing: widget.controller.state.pageState.itemSpacing,
+              width: widget.page.width,
+            ),
           ),
-        ),
       ],
     );
   }
@@ -150,3 +144,30 @@ class _PdfPageItemState extends State<PdfPageItem> {
     );
   }
 }
+
+/*
+Container(
+          color: Colors.white,
+          width: w,
+          height: widget.controller.state.pageState.itemSpacing,
+          child: Row(
+            mainAxisAlignment: .center,
+            children: [
+              Expanded(
+                child: Center(
+                  child: Text(
+                    'Quality: ${_image?.quality.name}- Page: ${widget.page.pageIndex + 1}',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      fontWeight: .bold,
+                      fontSize: 16,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+*/

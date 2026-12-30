@@ -42,4 +42,10 @@ class EmptyState extends IState {
 
   @override
   int get visiableCachedPagesCount => throw UnimplementedError();
+
+  @override
+  double get offsetX => throw UnimplementedError();
+
+  @override
+  double get scrollOffset => throw UnimplementedError();
 }

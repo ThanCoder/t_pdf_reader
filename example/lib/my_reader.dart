@@ -107,6 +107,7 @@ class _MyReaderState extends State<MyReader> {
                 child: TPdfReader.file(
                   File(widget.path),
                   controller: controller,
+                  uiBuilder: .defaultConfig(),
                   // uiBuilder: .new(
                   //   widgetBuilder: .new(
                   //     errorBuilder: (context, errorMessage) =>

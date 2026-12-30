@@ -6,6 +6,10 @@ sealed class IUiController {
 
   /// reader `attach` or `detach`
   Stream<TPdfControllerEvent> get event => _con.stream;
+
+  /// reader attached
+  Stream<Attached> get attached => event.attached;
+
   bool _isAttached = false;
 
   /// reader attached

@@ -47,6 +47,12 @@ sealed class IState {
   /// show cached pages count
   int get visiableCachedPagesCount;
 
+  /// scroll y or scroll offset
+  double get scrollOffset;
+
+  /// scroll x
+  double get offsetX;
+
   factory IState.empty() => const EmptyState();
   factory IState.uiState(StateController controller) => UiState(controller);
 }
@@ -57,6 +63,11 @@ class UiState extends IState {
 
   /// ui state
   const new(this._controller);
+
+  @override
+  double get offsetX => _controller.state.pageState.xPosition;
+  @override
+  double get scrollOffset => _controller.state.pageState.scrollOffset;
 
   @override
   int get visiableCachedPagesCount =>

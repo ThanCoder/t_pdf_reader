@@ -338,6 +338,7 @@ class StateController {
       pageSizes,
       scale: scale,
       spacing: 0,
+      // spacing: state.pageState.itemSpacing,
       screenWidth: state.screenWidth,
     );
 
