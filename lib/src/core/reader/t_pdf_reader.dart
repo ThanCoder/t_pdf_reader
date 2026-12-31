@@ -303,6 +303,7 @@ class _TPdfReaderState extends State<TPdfReader>
   Widget _listWidget() {
     final pdfViewerBackgroundWidget =
         uiBuilder.widgetBuilder.pdfViewerBackgroundWidget;
+    final scrollbarBuidler = uiBuilder.widgetBuilder.scrollbarBuilder;
 
     return StreamBuilder(
       stream: stateController.events.where(
@@ -336,7 +337,8 @@ class _TPdfReaderState extends State<TPdfReader>
                 ),
               ),
 
-            if (stateController.state.scrollbarConfig.enable)
+            if (scrollbarBuidler != null &&
+                stateController.state.scrollbarConfig.enable)
               Positioned(
                 top: stateController.state.scrollbarConfig.top,
                 right: stateController.state.scrollbarConfig.right,

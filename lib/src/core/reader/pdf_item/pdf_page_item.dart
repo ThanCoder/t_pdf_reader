@@ -130,7 +130,7 @@ class _PdfPageItemState extends State<PdfPageItem> {
   }
 
   Widget get _imgWidget {
-    final img = _image ?? lowCache;
+    final img = _image;
     if (img == null) {
       return const Center(child: CircularProgressIndicator());
     }

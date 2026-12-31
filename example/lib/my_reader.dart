@@ -26,6 +26,10 @@ class _MyReaderState extends State<MyReader> {
         st.stop();
         print('reader ready');
         print('ready timer: ${st.elapsed.inMilliseconds}ms');
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          .new(content: Text('ready timer: ${st.elapsed.inMilliseconds}ms')),
+        );
       });
     });
 
@@ -48,10 +52,6 @@ class _MyReaderState extends State<MyReader> {
   bool darkMode = false;
   bool _isLandscaped = false;
 
-  // void jumpPage() {
-  //   PdfPageJumpDialog.show(context, controller);
-  // }
-
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -70,7 +70,7 @@ class _MyReaderState extends State<MyReader> {
                 child: TPdfReader.file(
                   File(widget.path),
                   controller: controller,
-                  uiBuilder: .defaultConfig(),
+                  uiBuilder: .defaultBuilder(),
                 ),
               ),
             ),
@@ -102,7 +102,7 @@ class _MyReaderState extends State<MyReader> {
                 PdfPageListener(controller: controller),
                 PdfZoomOut(controller: controller),
                 PdfZoomIn(controller: controller),
-                // PdfZoomListener(controller: controller),
+                PdfZoomListener(controller: controller),
                 IconButton(
                   onPressed: () {
                     darkMode = !darkMode;

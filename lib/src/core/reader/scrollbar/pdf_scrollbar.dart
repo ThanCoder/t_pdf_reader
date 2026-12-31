@@ -1,7 +1,5 @@
 // ignore_for_file: public_member_api_docs
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:t_pdf_reader/src/core/reader/t_pdf_reader.dart';
 import 'package:t_pdf_reader/src/core/reader/ui_builder/tpdf_ui_builder.dart';
@@ -21,7 +19,6 @@ class PdfScrollbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final PdfScrollbarConfig config = controller.state.scrollbarConfig;
     final double scrollOffset = controller.state.pageState.scrollOffset;
     final double viewportHeight = controller.state.screenHeight;
 
@@ -29,40 +26,58 @@ class PdfScrollbar extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     final maxScroll = contentHeight - viewportHeight;
 
-    final thumbHeight = math
-        .max(32.0, viewportHeight * viewportHeight / contentHeight)
-        .clamp(0.0, viewportHeight);
+    final scrollbarBuilder = uiBuilder.widgetBuilder.scrollbarBuilder;
+    if (scrollbarBuilder == null) {
+      return const SizedBox.shrink();
+    }
+
+    final scrollbar = scrollbarBuilder(context);
+
+    // final thumbWidth = scrollbar.thumbWidth;
+    // final thumbHeight = math
+    //     .max(32.0, viewportHeight * viewportHeight / contentHeight)
+    //     .clamp(0.0, viewportHeight);
+
+    // final maxThumbTravel = viewportHeight - thumbHeight;
+    // final thumbTop = (scrollOffset / maxScroll * maxThumbTravel).clamp(
+    //   0.0,
+    //   maxThumbTravel,
+    // );
+
+    final thumbWidth = scrollbar.thumbWidth;
+    final thumbHeight = scrollbar.thumbHeight.clamp(0.0, viewportHeight);
 
     final maxThumbTravel = viewportHeight - thumbHeight;
 
-    final thumbTop = maxScroll <= 0
-        ? 0.0
-        : (scrollOffset / maxScroll * maxThumbTravel).clamp(
-            0.0,
-            maxThumbTravel,
-          );
+    final thumbTop = (scrollOffset / maxScroll * maxThumbTravel).clamp(
+      0.0,
+      maxThumbTravel,
+    );
 
+    return _default(
+      maxScroll: maxScroll,
+      maxThumbTravel: maxThumbTravel,
+      thumbHeight: thumbHeight,
+      thumbTop: thumbTop,
+      thumbWidth: thumbWidth,
+      child: scrollbar.builder,
+    );
+  }
+
+  Widget _default({
+    required double thumbWidth,
+    required double thumbTop,
+    required double thumbHeight,
+    required double maxScroll,
+    required double maxThumbTravel,
+    required Widget child,
+  }) {
     return SizedBox(
-      width: 16,
+      width: thumbWidth,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Center(
-              child: Container(
-                width: 4,
-                decoration: BoxDecoration(
-                  color: colorScheme.onSurface.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          ),
-
           Positioned(
             top: thumbTop,
             left: 2,
@@ -88,12 +103,7 @@ class PdfScrollbar extends StatelessWidget {
                 controller.addEvent(.scrollbarDragEnd());
               },
 
-              child: Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
+              child: child,
             ),
           ),
         ],

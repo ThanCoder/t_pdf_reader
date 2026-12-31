@@ -17,8 +17,12 @@ class TPdfEventBuilder {
 /// ui widget builder
 class TPdfWidgetBuilder {
   /// ui widget builder
+  ///
+  /// `defaultFooterBuilder`
+  ///
+  /// `defaultScrollbarBuilder`
   const new({
-    // this.scrollbarBuilder,
+    this.scrollbarBuilder,
     this.loadingBuilder,
     this.errorBuilder,
     this.placeholderBuilder,
@@ -35,6 +39,8 @@ class TPdfWidgetBuilder {
   pageImageLoadingBuilder;
 
   /// page image footer
+  ///
+  /// `defaultFooterBuilder`
   final Widget Function(BuildContext context, PageItem pageItem)? footerBuilder;
 
   /// reader loader
@@ -48,37 +54,22 @@ class TPdfWidgetBuilder {
   /// placeholder widget
   final Widget Function(BuildContext context)? placeholderBuilder;
 
-  /// ### default Widgets
+  /// default Widgets
   ///
-  /// `defaultScrollbar1`,`defaultScrollbarMinimal`,`defaultScrollbarNeon`,`defaultScrollbarCyber`,
-  /// `defaultScrollbarAurora`,`defaultScrollbarGlass`,
-  /// `defaultScrollbarCyberDots`,`defaultScrollbarGlow`,
+  ///```dart
+  ///scrollbarBuilder: (context) => .aurora(),
+  ///```
   ///
-  /// ### Example
-  /// ```
-  /// scrollbarBuilder: (context, page) {
-  ///   return defaultScrollbar1; // default
-  ///   //custom
-  ///   return .new(
-  ///     widgetInfo: .new(thumbWidth: 20, thumbHeight: 40),
-  ///     builder: defaultScrollbarGlow(thumbWidth: 20, thumbHeight: 40),
-  ///   );
-  /// },
-  /// ```
-  // final ScrollbarBuilder Function(BuildContext context, int page)?
-  // scrollbarBuilder;
-}
-
-/// ui scrollbar
-class ScrollbarBuilder {
-  /// config
-  final PdfScrollbarConfig config;
-
-  /// builder
-  final Widget builder;
-
-  /// ui scrollbar
-  const new({required this.config, required this.builder});
+  ///
+  /// `.scrollbar1`
+  /// `.minimal`
+  /// `.neon`
+  /// `.cyber`
+  /// `.aurora`
+  /// `.gass`
+  /// `.cyberDots`
+  /// `.glow`
+  final ScrollbarBuilder Function(BuildContext context)? scrollbarBuilder;
 }
 
 /// pdf page item
