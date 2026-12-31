@@ -5,47 +5,53 @@ class EmptyState extends IState {
   /// new
   const new();
   @override
-  int get currentPage => throw UnimplementedError();
+  int get currentPage => 0;
 
   @override
-  double get screenHeight => throw UnimplementedError();
+  double get screenHeight => 0;
 
   @override
-  double get screenWidth => throw UnimplementedError();
+  double get screenWidth => 0;
 
   @override
-  int get totalPage => throw UnimplementedError();
+  int get totalPage => 0;
 
   @override
-  double get zoom => throw UnimplementedError();
+  double get zoom => 0;
 
   @override
-  int get showVisiblePagesPreloadCount => throw UnimplementedError();
+  int get showVisiblePagesPreloadCount => 0;
 
   @override
-  String get error => throw UnimplementedError();
+  String get error => "";
 
   @override
-  bool get isError => throw UnimplementedError();
+  bool get isError => false;
 
   @override
-  bool get isLoading => throw UnimplementedError();
+  bool get isLoading => false;
 
   @override
-  BoxFit get pdfRenderPageItemBoxFit => throw UnimplementedError();
+  BoxFit get pdfRenderPageItemBoxFit => .fitWidth;
 
   @override
-  bool get scrollDragging => throw UnimplementedError();
+  bool get scrollDragging => false;
 
   @override
-  PdfScrollbarConfig get scrollbarConfig => throw UnimplementedError();
+  PdfScrollbarConfig get scrollbarConfig => .disable();
 
   @override
-  int get visiableCachedPagesCount => throw UnimplementedError();
+  int get visiableCachedPagesCount => 0;
 
   @override
-  double get offsetX => throw UnimplementedError();
+  double get offsetX => 0;
 
   @override
-  double get scrollOffset => throw UnimplementedError();
+  double get scrollOffset => 0;
+
+  @override
+  bool get scrollbarEnable => false;
+
+  @override
+  PageRenderImageType get renderImageType => .jpg;
 }

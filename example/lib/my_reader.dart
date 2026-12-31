@@ -19,52 +19,15 @@ class _MyReaderState extends State<MyReader> {
 
   @override
   void initState() {
-    /*
     final st = Stopwatch();
     st.start();
-    controller = TPdfController(
-      pageImageWorkerType: .singleThread,
-      widgetBuilder: TPdfWidgetBuilder(
-        footerBuilder: (context, pageOffset) => Container(
-          width: pageOffset.width,
-          color: Colors.white,
-          child: Center(
-            child: Text(
-              'Page: ${pageOffset.pageIndex + 1}',
-              style: TextStyle(color: Colors.black),
-            ),
-          ),
-        ),
-      ),
-      eventBuilder: .new(
-        onKeyEventAfterConfig: (node, event) {
-          if (event is KeyDownEvent) {
-            if (event.physicalKey == .arrowDown) {
-              print('custom down');
-              return .handled;
-            }
-          }
-          return .ignored;
-        },
-      ),
-    );
     controller.attached.listen((_) {
-      controller.stream.ready.listen((event) {
-        // controller.action.jumpPage(4);
-        // controller.action.setFitZoom();
+      controller.stream.initalized.listen((_) {
         st.stop();
         print('reader ready');
         print('ready timer: ${st.elapsed.inMilliseconds}ms');
-        // controller.action.setZoom(1.7000000000000006);
-        // controller.action.
       });
-      // controller.stream.zoomChanged.listen((_) {
-      //   print(
-      //     'zoom: ${controller.state.zoom} - currentOffsetX: ${controller.state.currentOffsetX}',
-      //   );
-      // });
     });
-    */
 
     super.initState();
     if (Platform.isAndroid) {
@@ -108,12 +71,6 @@ class _MyReaderState extends State<MyReader> {
                   File(widget.path),
                   controller: controller,
                   uiBuilder: .defaultConfig(),
-                  // uiBuilder: .new(
-                  //   widgetBuilder: .new(
-                  //     errorBuilder: (context, errorMessage) =>
-                  //         Center(child: Text('ငါက error: $errorMessage')),
-                  //   ),
-                  // ),
                 ),
               ),
             ),
@@ -138,42 +95,34 @@ class _MyReaderState extends State<MyReader> {
           color: col.surfaceContainerLow,
           child: SingleChildScrollView(
             scrollDirection: .horizontal,
-            child: StreamBuilder(
-              stream: controller.event.attached,
-              builder: (context, asyncSnapshot) {
-                if (!controller.isAttached) {
-                  return Text('Not Attached');
-                }
-                return Row(
-                  spacing: 8,
-                  children: [
-                    _landscapedToggler(),
-                    PdfPageListener(controller: controller),
-                    PdfZoomOut(controller: controller),
-                    PdfZoomIn(controller: controller),
-                    // PdfZoomListener(controller: controller),
-                    IconButton(
-                      onPressed: () {
-                        darkMode = !darkMode;
-                        setState(() {});
-                      },
-                      icon: Icon(
-                        darkMode
-                            ? Icons.dark_mode_outlined
-                            : Icons.light_mode_outlined,
-                      ),
-                    ),
-                    PdfScrollbarToggler(controller: controller),
-                    PdfLowCacheImageListener(controller: controller),
-                    PdfHighCacheImageListener(controller: controller),
+            child: Row(
+              spacing: 8,
+              children: [
+                _landscapedToggler(),
+                PdfPageListener(controller: controller),
+                PdfZoomOut(controller: controller),
+                PdfZoomIn(controller: controller),
+                // PdfZoomListener(controller: controller),
+                IconButton(
+                  onPressed: () {
+                    darkMode = !darkMode;
+                    setState(() {});
+                  },
+                  icon: Icon(
+                    darkMode
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                  ),
+                ),
+                PdfScrollbarToggler(controller: controller),
+                PdfLowCacheImageListener(controller: controller),
+                PdfHighCacheImageListener(controller: controller),
 
-                    // PdfRenderImageTypeView(controller: controller),
-                    PdfVisiableCachedPageView(controller: controller),
-                    PdfPreloadPageView(controller: controller),
-                    // PdfThreadLabelView(controller: controller),
-                  ],
-                );
-              },
+                // PdfRenderImageTypeView(controller: controller),
+                PdfVisiableCachedPageView(controller: controller),
+                PdfPreloadPageView(controller: controller),
+                // PdfThreadLabelView(controller: controller),
+              ],
             ),
           ),
         );

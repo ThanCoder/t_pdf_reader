@@ -1,6 +1,5 @@
 part of 'tpdf_ui_builder.dart';
 
-
 /// reader event builder
 class TPdfEventBuilder {
   /// reader event builder
@@ -84,6 +83,15 @@ class ScrollbarBuilder {
 
 /// pdf page item
 class PageItem {
+  /// pdf page item
+  const new({
+    required this.pageIndex,
+    this.quality,
+    required this.itemSpacing,
+    required this.width,
+    required this.renderImageType,
+  });
+
   /// page width
   final double width;
 
@@ -96,11 +104,6 @@ class PageItem {
   /// item height or spacing
   final double itemSpacing;
 
-  /// pdf page item
-  const new({
-    required this.pageIndex,
-    this.quality,
-    required this.itemSpacing,
-    required this.width,
-  });
+  /// page image type
+  final PageRenderImageType? renderImageType;
 }

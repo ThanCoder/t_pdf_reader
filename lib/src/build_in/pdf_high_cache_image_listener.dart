@@ -19,7 +19,7 @@ class _PdfHighCacheImageListenerState extends State<PdfHighCacheImageListener> {
   Widget build(BuildContext context) {
     final col = Theme.of(context).colorScheme;
     return StreamBuilder(
-      stream: widget.controller.cache.highImageCache.event,
+      stream: widget.controller.cache.highImageCache.add,
       builder: (context, asyncSnapshot) {
         return InkWell(
           onTap: widget.onTap ?? showClearCacheDialog,

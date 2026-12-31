@@ -21,6 +21,8 @@ sealed class TPdfControllerEvent {
   factory TPdfControllerEvent.setScrollbarConfig(
     PdfScrollbarConfig scrollbarConfig,
   ) => SetScrollbarConfig(scrollbarConfig);
+  factory TPdfControllerEvent.scrollbarEnable(bool enable) =>
+      SetScrollbarConfig(enable ? .left(5) : .disable());
 }
 
 /// event x
@@ -36,18 +38,54 @@ extension TPdfControllerEvX on Stream<TPdfControllerEvent> {
   Stream<Detached> get detached => whereType<Detached>();
 }
 
+/// ui SetZoomMinMax
+class SetZoomMinMax extends TPdfControllerEvent {
+  /// max zoom
+  ///
+  /// def = 5
+  final double maxZoom;
+
+  /// min zoom
+  ///
+  /// def=0.3
+  final double minZoom;
+
+  /// ui SetPageScrollStep
+  const new({required this.maxZoom, required this.minZoom});
+}
+
+/// ui SetPageScrollStep
+class SetPageScrollStep extends TPdfControllerEvent {
+  /// page scroll step
+  ///
+  /// default=60
+  final double scrollStep;
+
+  /// ui SetPageScrollStep
+  const new(this.scrollStep);
+}
+
+/// ui set render image type
+class SetPageRenderImageType extends TPdfControllerEvent {
+  /// render image type
+  final PageRenderImageType renderImageType;
+
+  /// ui set render image type
+  const new(this.renderImageType);
+}
+
 /// ui set scrollbar config
 class SetScrollbarConfig extends TPdfControllerEvent {
   /// config
   final PdfScrollbarConfig config;
 
-  /// new
+  /// ui set scrollbar config
   const new(this.config);
 }
 
 /// ui fit zoom
 class FitZoom extends TPdfControllerEvent {
-  /// new
+  /// ui fit zoom
   const new();
 }
 
@@ -56,7 +94,7 @@ class JumpPage extends TPdfControllerEvent {
   /// page
   final int page;
 
-  /// new
+  /// ui jump page
   const new(this.page);
 }
 
@@ -65,7 +103,7 @@ class SetPagePosition extends TPdfControllerEvent {
   /// pos
   final PagePosition position;
 
-  /// new
+  /// ui set page pos
   const new(this.position);
 }
 
@@ -74,7 +112,7 @@ class SetOffsetX extends TPdfControllerEvent {
   /// x
   final double dx;
 
-  /// new
+  /// ui set offset x
   const new(this.dx);
 }
 
@@ -83,7 +121,7 @@ class ZoomIn extends TPdfControllerEvent {
   /// zoom + step
   final double step;
 
-  /// new
+  /// ui zoom in
   const new({this.step = 0.1});
 }
 
@@ -92,7 +130,7 @@ class ZoomOut extends TPdfControllerEvent {
   /// zoom - step
   final double step;
 
-  /// new
+  /// ui zoom out
   const new({this.step = 0.1});
 }
 
@@ -101,18 +139,18 @@ class SetZoom extends TPdfControllerEvent {
   /// zoom level
   final double zoom;
 
-  /// new
+  /// ui set zoom
   const new(this.zoom);
 }
 
-/// reader event
+/// reader ui event
 class Attached extends TPdfControllerEvent {
-  /// new
+  /// reader ui event
   const new();
 }
 
-/// reader event
+/// reader ui event
 class Detached extends TPdfControllerEvent {
-  /// new
+  /// reader ui event
   const new();
 }

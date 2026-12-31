@@ -1,6 +1,24 @@
 part of '../t_pdf_reader.dart';
 
-/// pdf core  event
+/// core event
+class ZoomMinMaxChanged extends PdfControllerEvent {
+  /// core event
+  const new();
+}
+
+/// core event
+class PageScrollStepChanged extends PdfControllerEvent {
+  /// core event
+  const new();
+}
+
+/// core event
+class PageRenderImageTypeChanged extends PdfControllerEvent {
+  /// core event
+  const new();
+}
+
+/// pdf core event
 class PdfScrollbarConfigChanged extends PdfControllerEvent {
   /// pdf core  event
   const new();

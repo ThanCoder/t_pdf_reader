@@ -21,10 +21,16 @@ abstract class IPdfImageWorker {
   Future<void> close();
 
   /// get low image
-  Future<Uint8List?> getLowImage(PageSize page);
+  Future<Uint8List?> getLowImage(
+    PageSize page,
+    PageRenderImageType renderImageType,
+  );
 
   /// get high image
-  Future<Uint8List?> getHighImage(PageSize page);
+  Future<Uint8List?> getHighImage(
+    PageSize page,
+    PageRenderImageType renderImageType,
+  );
 
   /// get single
   factory IPdfImageWorker.single() => SingleThreadImageWorker();
@@ -58,13 +64,16 @@ class SingleThreadImageWorker extends IPdfImageWorker {
   int? _pdfId;
 
   @override
-  Future<Uint8List?> getHighImage(PageSize page) async {
+  Future<Uint8List?> getHighImage(
+    PageSize page,
+    PageRenderImageType renderImageType,
+  ) async {
     if (_pdfId == null) return null;
     final res = await _worker.w1.getImage(
       _pdfId!,
       page.pageIndex,
       quality: 100,
-      renderImageType: .jpg,
+      renderImageType: renderImageType,
       targetHeight: page.height.toInt(),
       targetWidth: page.width.toInt(),
     );
@@ -75,13 +84,16 @@ class SingleThreadImageWorker extends IPdfImageWorker {
   }
 
   @override
-  Future<Uint8List?> getLowImage(PageSize page) async {
+  Future<Uint8List?> getLowImage(
+    PageSize page,
+    PageRenderImageType renderImageType,
+  ) async {
     if (_pdfId == null) return null;
     final res = await _worker.w1.getImage(
       _pdfId!,
       page.pageIndex,
       quality: 20,
-      renderImageType: .jpg,
+      renderImageType: renderImageType,
       targetHeight: page.height.toInt(),
       targetWidth: page.width.toInt(),
     );

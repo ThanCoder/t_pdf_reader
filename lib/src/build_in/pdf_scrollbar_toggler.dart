@@ -20,13 +20,13 @@ class PdfScrollbarToggler extends StatelessWidget {
       builder: (context, asyncSnapshot) {
         return IconButton(
           style: IconButton.styleFrom(
-            backgroundColor: controller.state.scrollbarConfig.enable
+            backgroundColor: controller.state.scrollbarEnable
                 ? col.primaryContainer
                 : col.surfaceContainerHighest,
             foregroundColor: col.onSurface,
           ),
           icon: Icon(
-            controller.state.scrollbarConfig.enable
+            controller.state.scrollbarEnable
                 ? Icons.swap_vert
                 : Icons.swap_vert_outlined,
           ),
@@ -38,7 +38,7 @@ class PdfScrollbarToggler extends StatelessWidget {
             controller.action.addEvent(
               .setScrollbarConfig(
                 controller.state.scrollbarConfig.copyWith(
-                  enable: !controller.state.scrollbarConfig.enable,
+                  enable: !controller.state.scrollbarEnable,
                 ),
               ),
             );

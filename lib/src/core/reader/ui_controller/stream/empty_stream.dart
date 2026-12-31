@@ -5,34 +5,34 @@ class EmptyStream extends IStream {
   /// new
   const new();
   @override
-  Stream<Error> get error => throw UnimplementedError();
+  Stream<Error> get error => const Stream.empty();
 
   @override
-  Stream<Initalized> get initalized => throw UnimplementedError();
+  Stream<Initalized> get initalized => const Stream.empty();
 
   @override
-  Stream<Loading> get loading => throw UnimplementedError();
+  Stream<Loading> get loading => const Stream.empty();
 
   @override
-  Stream<PageSizeChanged> get pageSizeChanged => throw UnimplementedError();
+  Stream<PageSizeChanged> get pageSizeChanged => const Stream.empty();
 
   @override
-  Stream<ScreenSizeChanged> get screenSizeChanged => throw UnimplementedError();
+  Stream<ScreenSizeChanged> get screenSizeChanged => const Stream.empty();
 
   @override
-  Stream<StateLoaded> get stateLoaded => throw UnimplementedError();
+  Stream<StateLoaded> get stateLoaded => const Stream.empty();
 
   @override
-  Stream<ZoomChanged> get zoomChanged => throw UnimplementedError();
+  Stream<ZoomChanged> get zoomChanged => const Stream.empty();
 
   @override
-  Stream<PageChanged> get pageChanged => throw UnimplementedError();
+  Stream<PageChanged> get pageChanged => const Stream.empty();
 
   @override
   Stream<VisiablePagePreloadCountChanged> get visiablePagePreloadCountChanged =>
-      throw UnimplementedError();
+      const Stream.empty();
 
   @override
   Stream<PdfScrollbarConfigChanged> get pdfScrollbarConfigChanged =>
-      throw UnimplementedError();
+      const Stream.empty();
 }

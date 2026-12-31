@@ -61,6 +61,7 @@ class _PdfPageItemState extends State<PdfPageItem> {
   PageSize get page => widget.page.copyWith(width: w, height: h);
   PageImage? get lowCache =>
       widget.controller.lowImageCache.getCacheOrNull(page);
+
   void setLowCache(PageImage img) {
     widget.controller.lowImageCache.add(page, img);
   }
@@ -112,7 +113,7 @@ class _PdfPageItemState extends State<PdfPageItem> {
 
     return Column(
       children: [
-        Expanded(child: _img),
+        Expanded(child: _imgWidget),
         if (footer != null)
           footer(
             context,
@@ -121,14 +122,16 @@ class _PdfPageItemState extends State<PdfPageItem> {
               quality: _image?.quality,
               itemSpacing: widget.controller.state.pageState.itemSpacing,
               width: widget.page.width,
+              renderImageType: _image?.renderImageType,
             ),
           ),
       ],
     );
   }
 
-  Widget get _img {
-    if (_image == null) {
+  Widget get _imgWidget {
+    final img = _image ?? lowCache;
+    if (img == null) {
       return const Center(child: CircularProgressIndicator());
     }
     return SizedBox(

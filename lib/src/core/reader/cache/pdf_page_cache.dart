@@ -1,48 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:than_pdf_engine/core/models/page_size.dart';
+import 'package:t_pdf_reader/t_pdf_reader.dart';
 
-/// pdf image cache
-enum ImageQuality {
-  /// low quality
-  low,
-
-  /// high quality
-  high,
-}
-
-/// event interface
-sealed class PdfPageCacheEvent {
-  const new();
-  factory PdfPageCacheEvent.add(int size) => CacheAdd(size);
-  factory PdfPageCacheEvent.remove(int size) => CacheRemove(size);
-  factory PdfPageCacheEvent.removeAll() => const CacheRemoveAll();
-}
-
-/// add event
-class CacheAdd extends PdfPageCacheEvent {
-  /// size
-  final int size;
-
-  ///new
-  const new(this.size);
-}
-
-/// remove one
-class CacheRemove extends PdfPageCacheEvent {
-  /// size
-  final int size;
-
-  ///new
-  const new(this.size);
-}
-
-///remove all
-class CacheRemoveAll extends PdfPageCacheEvent {
-  ///new
-  const new();
-}
+part 'cache_events.dart';
 
 /// page cache
 class PdfPageCache {
@@ -95,6 +56,15 @@ class PdfPageCache {
 
 /// page image
 class PageImage {
+  /// page image
+  const new({
+    required this.data,
+    required this.quality,
+    required this.width,
+    required this.height,
+    required this.renderImageType,
+  });
+
   /// date
   final Uint8List data;
 
@@ -107,13 +77,8 @@ class PageImage {
   /// page H
   final double height;
 
-  ///new
-  const new({
-    required this.data,
-    required this.quality,
-    required this.width,
-    required this.height,
-  });
+  /// page image type
+  final PageRenderImageType renderImageType;
 
   /// copy
   PageImage copyWith({
@@ -121,12 +86,14 @@ class PageImage {
     ImageQuality? quality,
     double? width,
     double? height,
+    PageRenderImageType? renderImageType,
   }) {
     return PageImage(
       data: data ?? this.data,
       quality: quality ?? this.quality,
       width: width ?? this.width,
       height: height ?? this.height,
+      renderImageType: renderImageType ?? this.renderImageType,
     );
   }
 }

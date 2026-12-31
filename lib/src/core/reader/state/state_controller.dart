@@ -93,6 +93,19 @@ class StateController {
         case FitZoom():
           fitZoom();
           break;
+        case SetPageRenderImageType(renderImageType: final val):
+          state.renderImageType = val;
+          addEvent(const PageRenderImageTypeChanged());
+          break;
+        case SetPageScrollStep(scrollStep: final val):
+          state.pageScrollStep = val;
+          addEvent(const PageScrollStepChanged());
+          break;
+        case SetZoomMinMax(maxZoom: final maxZoom, minZoom: final minZoom):
+          state.maxZoom = maxZoom;
+          state.minZoom = minZoom;
+          addEvent(const ZoomMinMaxChanged());
+          break;
         default:
           break;
       }
@@ -504,8 +517,8 @@ class StateController {
       priority: priority,
       loader: () async {
         final bytes = switch (quality) {
-          .low => await _imageWorker.getLowImage(page),
-          .high => await _imageWorker.getHighImage(page),
+          .low => await _imageWorker.getLowImage(page, state.renderImageType),
+          .high => await _imageWorker.getHighImage(page, state.renderImageType),
         };
 
         if (bytes == null) return null;
@@ -515,6 +528,7 @@ class StateController {
           quality: quality,
           width: page.width,
           height: page.height,
+          renderImageType: state.renderImageType,
         );
 
         cache.add(page, image);
